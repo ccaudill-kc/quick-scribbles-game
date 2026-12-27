@@ -24,7 +24,7 @@ async function phone(name, width = 390, height = 844) {
   await ctx.addInitScript(() => {
     globalThis.rings = 0;
     const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer.duration > 3) globalThis.rings++; return start.apply(this, a); };
+    AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer.duration > 1) globalThis.rings++; return start.apply(this, a); };
   });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);

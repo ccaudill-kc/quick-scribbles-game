@@ -39,9 +39,9 @@ def cast(f,bright=1.0,ring=1.0):
     low=[(.5,.38,5.5),(1,.80,4.2),(1.19,.42,3.4),(1.5,.24,2.3),(2,1.0,3.0)]
     clang=[(2.52,.30,1.7),(2.67,.24,1.4),(3.01,.42,1.5),(4.17,.27,.9),(5.43,.16,.6),(6.8,.09,.4)]
     return [(f*r,a,t*ring) for r,a,t in low]+[(f*r,a*bright,t*ring) for r,a,t in clang]
-def rings(parts,n,gap,total,**kw):
+def rings(parts,n,gap,total,fade=1.4,tail=1.8,**kw):
     level=[.94,.97,1.0]
-    return finish(room(place(total,*[(i*gap,level[i],strike(parts,total-i*gap,attack=.0025,thump=.06,thump_f=1500,**kw)) for i in range(n)]),1.8,.17,4800),1.4)
+    return finish(room(place(total,*[(i*gap,level[i],strike(parts,total-i*gap,attack=.0025,thump=.06,thump_f=1500,**kw)) for i in range(n)]),tail,.17,4800),fade)
 
 def save(y,name):
     pcm=(y.T*32767).astype('<i2'); wavfile.write(name+'.wav',FS,pcm)
@@ -52,4 +52,5 @@ def report(y,name,size):
     cen=(F*P).sum()/P.sum(); above=P[F>2000].sum()/P.sum()
     phone=hp(m,350,3); rms=lambda v:20*np.log10(np.sqrt((v[:int(.8*FS)]**2).mean()))
     print(f"{name}: {len(m)/FS:.1f}s {size//1024}KB  brightness centre {cen:.0f}Hz  above 2kHz {above*100:.2f}%  peak {20*np.log10(np.abs(y).max()):.1f}dB  first .8s {rms(m):.1f}dB, small speaker {rms(phone):.1f}dB  start {np.abs(m[:20]).max():.4f} end {np.abs(m[-20:]).max():.5f}")
-for y,n in((rings(cast(392),3,1.15,6.6),'tower-3'),(rings(cast(523.25),3,1.05,6.0),'brass-3'),(rings(cast(659.26,.85,.85),3,.95,5.2),'hand-3'),(rings(cast(523.25),2,1.05,5.0),'brass-2')): report(y,n,save(y,n))
+hand=cast(659.26,.85,.45)   # quick fade
+for y,n in((rings(hand,3,.62,3.1,.7,1.0),'hand-quick'),(rings(hand,3,.46,2.7,.7,1.0),'hand-quicker'),(rings(hand,3,.33,2.3,.7,1.0),'hand-quickest'),(rings(cast(659.26,.85,.85),3,.95,5.2),'hand-3')): report(y,n,save(y,n))
