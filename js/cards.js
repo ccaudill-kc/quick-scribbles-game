@@ -101,8 +101,8 @@ Big Family Dinner | Turkey leg, Gravy, Mashed potatoes, Pumpkin pie, Kids' table
 const IMPOSSIBLE = `
 Figures of Speech | Raining cats and dogs, Piece of cake, Break a leg, Sick as a dog, Butterflies in your stomach, When pigs fly, Spill the beans, Couch potato, Let the cat out of the bag, Time flies
 As the Saying Goes | Bull in a china shop, Elephant in the room, Barking up the wrong tree, Crying over spilled milk, The early bird gets the worm, Fish out of water, Ants in your pants, Cat got your tongue, Head in the clouds, Hold your horses
-Big Feelings | Jealousy, Excitement, Guilt, Hope, Loneliness, Patience, Worry, Curiosity, Relief, Love
-Big Ideas | Freedom, Justice, Peace, Time, Luck, Truth, Forever, Family, Friendship, Voting
+Disney Characters | Elsa, Ariel, Buzz Lightyear, Goofy, Donald Duck, Dumbo, Bambi, Tinker Bell, Captain Hook, Aladdin
+Famous Toys | Barbie, LEGO bricks, Slinky, Rubik's Cube, Mr. Potato Head, Etch A Sketch, Play-Doh, Hot Wheels, Nerf blaster, Hula hoop
 Moments in History | Moon landing, Sinking of the Titanic, Building the pyramids, Boston Tea Party, Discovery of fire, Ben Franklin's kite, Invention of the wheel, Declaration of Independence, First airplane flight, The first Thanksgiving
 Famous Paintings | Mona Lisa, The Scream, Lily Pads, Starry Night, Sunflowers, The Last Supper, Dogs Playing Poker, Soup Cans, Girl with a Pearl Earring, Farmer couple with a pitchfork
 Famous People | Albert Einstein, Abraham Lincoln, Cleopatra, William Shakespeare, George Washington, Elvis Presley, Michael Jackson, Taylor Swift, Benjamin Franklin, Walt Disney
@@ -111,7 +111,7 @@ Famous Cities | Paris, London, Venice, Rome, New York, Las Vegas, Los Angeles, T
 Italian Restaurant | Spaghetti, Meatballs, Pizza, Ravioli, Lasagna, Garlic bread, Bow-tie pasta, Breadsticks, Salad, Parmesan cheese
 Say Cheese | Swiss cheese, Cheddar, Mozzarella stick, String cheese, Cottage cheese, Nacho cheese, Cream cheese, Grilled cheese, Cheese puffs, Mac and cheese
 Kinds of Bread | Baguette, Bagel, Croissant, Breadstick, Banana bread, Hot dog bun, Dinner roll, Tortilla, Cinnamon roll, Sliced bread
-Things You Can't See | Wind, Gravity, Sound, Germs, Wi-Fi, A smell, Electricity, Oxygen, Heat, A secret
+Board Games | Candy Land, Operation, Twister, Battleship, Connect Four, Guess Who?, Hungry Hungry Hippos, Clue, Mouse Trap, Chutes and Ladders
 Famous Movies | Titanic, Jaws, Star Wars, Frozen, Finding Nemo, Jurassic Park, The Lion King, Toy Story, Home Alone, Shrek
 Times of the Day | Sunrise, Breakfast, Rush hour, Recess, Lunchtime, Nap time, Snack time, Sunset, Bedtime, Midnight
 Holidays | Valentine's Day, Groundhog Day, Thanksgiving, New Year's Eve, Fourth of July, Mother's Day, Easter, St. Patrick's Day, Earth Day, April Fools' Day
@@ -119,7 +119,7 @@ Life's Big Moments | First steps, Graduation, Getting a driver's license, First 
 Fears | Heights, The dark, Public speaking, Small spaces, Spiders, Clowns, Germs, Flying, Getting lost, Being late
 Christmas Songs | Jingle Bells, Rudolph, Frosty the Snowman, Silent Night, Deck the Halls, Twelve Days of Christmas, Let It Snow, O Christmas Tree, Little Drummer Boy, Winter Wonderland
 Science Class | Gravity, Magnets, Solar eclipse, Dinosaurs going extinct, Food chain, Water cycle, Global warming, Electricity, Earthquake, Evolution
-What Are They Like? | Lazy, Brave, Shy, Clumsy, Bossy, Generous, Stubborn, Messy, Grumpy, Nosy
+Lookalike Animals | Alligator, Crocodile, Frog, Toad, Rabbit, Kangaroo, Mouse, Rat, Horse, Donkey
 Superstitions | Black cat, Broken mirror, Walking under a ladder, Four-leaf clover, Friday the thirteenth, Crossed fingers, Wishing on a star, Lucky penny, Lucky horseshoe, Knock on wood
 Famous Books | Harry Potter, The Cat in the Hat, Alice in Wonderland, Charlotte's Web, The Wizard of Oz, Frankenstein, Romeo and Juliet, The Very Hungry Caterpillar, Where the Wild Things Are, The Jungle Book
 Kinds of Movies | Scary movie, Love story, Western, Comedy, Science fiction, Musical, Cartoon, Action, Mystery, Superhero
@@ -127,7 +127,7 @@ Kinds of Music | Country, Heavy metal, Jazz, Hip-hop, Opera, Classical, Disco, M
 Famous Superheroes | Superman, Batman, Spider-Man, Wonder Woman, The Hulk, Iron Man, Captain America, Thor, The Flash, Aquaman
 Good Manners | Saying please, Sharing, Holding the door, Waiting your turn, Chewing with your mouth closed, Covering a sneeze, Apologizing, Writing a thank-you note, Shaking hands, Whispering
 Oh No! | Flat tire, Burnt toast, Clogged toilet, Locked out, Spilled coffee, Dropped phone, Missed the bus, Power outage, Lost luggage, Shrunken sweater
-Precious Things | Diamond, Gold bar, Pearl necklace, Silver spoon, Wedding ring, Family photo, Free time, A best friend, Good health, Last slice of pizza
+Candy Jar | Gummy worms, Jelly beans, Gumball, Hershey's Kiss, Tootsie Roll, Licorice, Candy corn, Candy necklace, Peppermint, Marshmallow
 The Cat Family | Lion, Tiger, Leopard, Cheetah, Black panther, House cat, Kitten, Mountain lion, Saber-toothed tiger, Hairless cat
 Every Kind of Ball | Basketball, Baseball, Golf ball, Tennis ball, Bowling ball, Beach ball, Football, Meatball, Crystal ball, Snowball
 Something to Drink | Milk, Water, Lemonade, Coffee, Tea, Hot chocolate, Orange juice, Root beer, Smoothie, Tomato juice
@@ -135,7 +135,7 @@ Ice Cream Flavors | Vanilla, Chocolate, Strawberry, Mint chocolate chip, Cookies
 Name That Tree | Palm tree, Pine tree, Oak tree, Weeping willow, Cherry tree, Apple tree, Maple tree, Orange tree, Christmas tree, Family tree
 Flower Shop | Rose, Tulip, Sunflower, Daisy, Dandelion, Lily, Daffodil, Venus flytrap, Bouquet, Cactus
 Boats and Ships | Canoe, Kayak, Sailboat, Cruise ship, Tugboat, Submarine, Pirate ship, Speedboat, Rowboat, Raft
-What's That Sound? | Burp, Squeak, Splash, Hiccup, Boom, Buzz, Crunch, Sizzle, Creak, Drip
+Cars and Trucks | Limousine, Convertible, Pickup truck, Minivan, Race car, Monster truck, Jeep, Police car, Ice cream truck, Garbage truck
 Tricky Jobs | Lawyer, Teacher, President, Weather reporter, Spy, Mime, Babysitter, Librarian, Movie star, Tooth fairy
 Family Reunion | Grandma, Uncle, Twin sister, Stepbrother, Cousin, Mother-in-law, Great-grandfather, Only child, Nephew, Godmother
 The Solar System | The Sun, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto
