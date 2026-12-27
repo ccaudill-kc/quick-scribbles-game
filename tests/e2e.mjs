@@ -142,9 +142,11 @@ async function fullGame() {
 
   await press(dad, 'Finish the game'); await on('final', dad, mia, leo);
   await mia.getByText('Mia wins!').waitFor(); await shot(mia, '16-final'); await shot(dad, '17-final-host');
-  await press(dad, 'Play again'); await on('lobby', dad, mia, leo);
+  await press(dad, 'Replay with party'); await on('lobby', dad, mia, leo);
+  for (const p of [dad, mia, leo]) assert.equal(await p.locator('.s-lobby .ticket').count(), 3, 'the whole party is still here');
+  assert.equal(await dad.locator('.code').textContent(), code);
   await mia.locator('.mypts', { hasText: '0 points' }).waitFor();
-  step('winner announced, and playing again resets the points');
+  step('winner announced; replaying keeps the same party and code, and resets the points');
 }
 
 async function mishaps() {

@@ -232,9 +232,10 @@ function final(v, act) {
     })),
     v.isHost
       ? h('div', { class: 'stack' },
-        button('Play again', () => act.host_('again'), 'big', { 'data-k': 'again' }),
+        button('Replay with party', () => act.host_('again'), 'big', { 'data-k': 'again' }),
+        h('p', { class: 'note' }, 'Same people, same code. Points go back to 0.'),
         button('Back to scores', () => act.host_('unfinish'), 'plain', { 'data-k': 'unfinish' }))
-      : waiting(`${v.hostName} can start another game.`),
+      : waiting(`Stay here to play again. ${v.hostName} can replay with the same party.`),
   ];
 }
 

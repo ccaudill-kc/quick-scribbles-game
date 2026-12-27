@@ -196,6 +196,7 @@ form.paper { display: grid; gap: 1rem; }
 .items li + li { border-top: 2px solid #ecdcc0; }
 .rule { background: var(--red); color: var(--paper); text-align: center; font-weight: 600; padding: .35rem .5rem; line-height: 1.15; }
 .hint { padding: .6rem .9rem; border-bottom: 2px solid #ecdcc0; }
+.note { margin: 0; text-align: center; font-weight: 600; }
 
 /* ---------- drawing: strongman tower ---------- */
 /* The card fills exactly what the phone has left, so nothing needs scrolling. */

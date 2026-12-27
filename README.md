@@ -9,7 +9,7 @@ A 60-second drawing party game for the family. Everyone uses their own phone, ta
 3. The gamemaster picks a deck (Easy, Hard, Impossible, or Mix) and hits **Go!**
 4. Every phone shows a different card: one category, ten things to draw. You have 60 seconds. **No letters, numbers or symbols.**
 5. The last 10 seconds tick down to a big hit from the band. When the screen says **Pencils down!**, take turns holding up your paper. The others see your category and shout guesses while you check your list. Say how many they got, and the gamemaster adds your points with **−** and **+**.
-6. The scores screen shows everyone's points. The gamemaster can fix any of them there, then start the next round or finish the game.
+6. The scores screen shows everyone's points. The gamemaster can fix any of them there, then start the next round or tap **Finish the game** to crown the winner. **Replay with party** starts over with the same people and code.
 
 ## Put it online
 
