@@ -90,7 +90,15 @@ async function fullGame() {
   assert.equal(await mia.getByRole('button', { name: /goal/ }).count(), 0, 'only the gamemaster sets the goal');
   step('the gamemaster sets the points goal and everyone sees it');
   await shot(dad, '04-lobby-host'); await shot(mia, '05-lobby-guest');
-  await press(dad, 'Go!'); await on('ready', dad, mia, leo); await shot(dad, '06-ready');
+  // The rules are always a tap away, and get out of the way when a round starts.
+  await mia.locator('#bar').getByRole('button', { name: 'How to play' }).click();
+  await mia.locator('#rules').getByText('First to 5 points wins').waitFor(); await shot(mia, '05b-rules');
+  await leo.locator('#bar').getByRole('button', { name: 'How to play' }).click();
+  await press(leo, 'Got it'); assert.equal(await leo.locator('#rules[open]').count(), 0);
+  await press(dad, 'Go!'); await on('ready', dad, mia, leo);
+  assert.equal(await mia.locator('#rules[open]').count(), 0, 'the rules close when the round starts');
+  step('the info button opens the rules, and they close when a round starts');
+  await shot(dad, '06-ready');
   await on('draw', dad, mia, leo);
   const cards = await Promise.all([dad, mia, leo].map((p) => p.locator('.card h1').textContent()));
   assert.equal(new Set(cards).size, 3);

@@ -4,6 +4,8 @@ A 60-second drawing party game for the family. Everyone uses their own phone, ta
 
 ## How to play
 
+The **i** button at the top of every screen shows these rules during the game.
+
 1. One person taps **Start a party** and becomes the gamemaster. They play too.
 2. Everyone else taps **Join a party** and enters the 4-letter access code and their name, or opens the invite link.
 3. The gamemaster picks a deck (Easy, Hard, Impossible, or Mix), sets the **points to win** (30 unless changed, or no limit), and hits **Go!**

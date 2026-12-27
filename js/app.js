@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import * as G from './game.js';
 import { openHub, joinHub, newCode, cleanCode, newId } from './net.js';
 import { newRound, tick, timeUp, quiet } from './jingle.js';
-import { renderScreen, renderBar, screenOf, swap, ask } from './ui.js';
+import { renderScreen, renderBar, screenOf, swap, ask, showRules, hideRules } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = { screen: 'home', view: null, busy: false, error: '', form: { name: '', code: '' } };
@@ -34,8 +34,7 @@ function render() {
   swap(app, renderScreen(ui, act));
   app.firstChild.classList.toggle('enter', changed);
   document.body.dataset.screen = name;
-  $('bar').hidden = !ui.view;
-  if (ui.view) swap($('bar'), renderBar(ui.view, act));
+  swap($('bar'), renderBar(ui.view, act));
   if (changed) {
     shown = name;
     scrollTo(0, 0);
@@ -51,6 +50,7 @@ function showView(next) {
   ui.view = next; ui.busy = false; ui.error = '';
   deadline = performance.now() + next.msLeft;
   if (next.phase !== was?.phase) {
+    if (next.phase === 'ready' || next.phase === 'stop') hideRules(); // don't miss your card
     if (next.phase === 'ready' || next.phase === 'draw') newRound();
     if (next.phase === 'stop' && was?.phase === 'draw') timeUp();
   }
@@ -193,6 +193,8 @@ function connect(resumed) {
 
 /* ---------- things people can do ---------- */
 const act = {
+  rules() { showRules(ui.view); },
+
   go(screen) { ui.screen = screen; ui.error = ''; render(); },
 
   host() {

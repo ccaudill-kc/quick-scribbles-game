@@ -50,13 +50,7 @@ function home(ui, act) {
     h('div', { class: 'stack' },
       button('Start a party', () => act.go('start'), 'big', { 'data-k': 'start' }),
       button('Join a party', () => act.go('join'), 'big plain', { 'data-k': 'join' })),
-    h('details', { class: 'howto' }, h('summary', {}, 'How to play'),
-      h('ol', {},
-        h('li', {}, 'Everyone needs a phone, tablet or laptop, plus paper and a pencil.'),
-        h('li', {}, 'One person starts the party and is the gamemaster. They play too.'),
-        h('li', {}, 'When the gamemaster hits Go, you get a card with a category and ten things.'),
-        h('li', {}, 'Draw as many as you can in 60 seconds. No letters, numbers or symbols.'),
-        h('li', {}, 'Take turns holding up your paper. Count how many the others guess, and the gamemaster adds your points.'))),
+    button('How to play', act.rules, 'link', { 'data-k': 'howto' }),
   ];
 }
 
@@ -268,11 +262,14 @@ export function renderScreen(ui, act) {
 }
 
 export function renderBar(v, act) {
+  const info = h('button', { type: 'button', class: 'info', 'data-k': 'info', 'aria-label': 'How to play', onclick: act.rules }, h('span', { 'aria-hidden': 'true' }, 'i'));
+  if (!v) return [info];
   const me = v.players.find((p) => p.id === v.me);
   return [
     h('span', { class: 'chip' }, v.code),
     h('span', { class: 'mypts' }, h('b', {}, me.name), ' ', h('span', {}, s(me.total, 'point'))),
     h('button', { type: 'button', class: 'exit', 'data-k': 'exit', onclick: act.leaveAsk }, 'Leave'),
+    info,
   ];
 }
 
@@ -282,6 +279,30 @@ export function swap(root, nodes) {
   root.replaceChildren(...[nodes].flat(9));
   if (key) root.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
+
+const RULES = (goal) => [
+  ['Get ready', 'Grab paper, a pencil and a phone, tablet or laptop. One person starts the party as gamemaster, and the rest join with the code. The gamemaster plays too.'],
+  ['Get your card', 'On Go, everyone gets a different category with ten things to draw. Keep your list secret.'],
+  [`Draw for ${CONFIG.roundSeconds} seconds`, 'No letters, numbers or symbols. The last 10 seconds tick, and the big hit means pencils down.'],
+  ['Guess', 'Take turns holding up your paper. The others see your category and shout out guesses.'],
+  ['Score', 'One point for each thing they guess. Say how many, and the gamemaster adds your points.'],
+  ['Win', goal === 0 ? 'No points limit this game. The most points wins when the gamemaster ends it.'
+    : `First to ${goal ? `${goal} points` : 'the points goal'} wins, once everyone has had their turn. If it's a tie, play another round.`],
+];
+const rulesBox = () => document.getElementById('rules');
+
+/** The rules, over whatever screen you are on. */
+export function showRules(v) {
+  const box = rulesBox();
+  if (box.open) return;
+  box.replaceChildren(h('h2', { id: 'rules-title' }, 'How to play'),
+    h('ol', { tabindex: 0, 'aria-labelledby': 'rules-title' }, RULES(v?.goal).map(([title, text]) => h('li', {}, h('b', {}, title), h('p', {}, text)))),
+    button('Got it', hideRules, '', { autofocus: true }));
+  box.onclick = (e) => { if (e.target === box) hideRules(); }; // a tap outside
+  box.showModal();
+  box.querySelector('ol').scrollTop = 0;
+}
+export function hideRules() { if (rulesBox().open) rulesBox().close(); }
 
 /** A small yes/no question. Resolves true if they went ahead. */
 export function ask(question, detail, yes) {

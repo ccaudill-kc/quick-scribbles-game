@@ -61,6 +61,17 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     for (race of ['won', 'tied']) for (const isHost of [true, false]) { show('score', DECKS.easy[0], isHost, true); inspect(`score, ${race}`, false); }
     race = 'open';
     for (const phase of ['lobby', 'ready', 'stop', 'score', 'final']) for (const isHost of [true, false]) { show(phase, DECKS.easy[0], isHost, true); inspect(phase, false); }
+    // The info button is on every screen and can be tapped; the rules fit with "Got it" in reach.
+    const { showRules, hideRules } = await import('./js/ui.js');
+    const reach = (sel, label) => { const el = document.querySelector(sel), b = el.getBoundingClientRect(); if (!el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))) issues.push(`${label}: ${sel} can't be tapped`); };
+    for (const phase of ['lobby', 'draw', 'guess', 'score', 'final']) { show(phase, DECKS.easy[0], true, true); scrollTo(0, 9999); reach('#bar .info', phase); reach('#bar .exit', phase); }
+    bar.replaceChildren(...renderBar(null, act)); app.replaceChildren(renderScreen({ screen: 'home', form: {} }, act)); reach('#bar .info', 'home');
+    for (const goal of [undefined, 0, 200]) {
+      showRules(goal === undefined ? null : { goal }); reach('#rules .btn', 'rules');
+      const box = document.getElementById('rules').getBoundingClientRect(), list = document.querySelector('#rules ol');
+      if (box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth || list.scrollWidth > list.clientWidth) issues.push('rules spill off the screen');
+      hideRules();
+    }
     return { issues, smallest, checked };
   });
   bad += issues.length;
