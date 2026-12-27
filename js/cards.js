@@ -117,14 +117,14 @@ Times of the Day | Sunrise, Breakfast, Rush hour, Recess, Lunchtime, Nap time, S
 Holidays | Valentine's Day, Groundhog Day, Thanksgiving, New Year's Eve, Fourth of July, Mother's Day, Easter, St. Patrick's Day, Earth Day, April Fools' Day
 Life's Big Moments | First steps, Graduation, Getting a driver's license, First day of school, Losing a tooth, Retirement, Learning to ride a bike, Getting married, Buying a house, Turning one hundred
 Fears | Heights, The dark, Public speaking, Small spaces, Spiders, Clowns, Germs, Flying, Getting lost, Being late
-Strange Dreams | Falling, Flying, Teeth falling out, Being chased, Forgetting your pants, Talking animals, Running in slow motion, Late for a test, Breathing underwater, Meeting yourself
+Christmas Songs | Jingle Bells, Rudolph, Frosty the Snowman, Silent Night, Deck the Halls, Twelve Days of Christmas, Let It Snow, O Christmas Tree, Little Drummer Boy, Winter Wonderland
 Science Class | Gravity, Magnets, Solar eclipse, Dinosaurs going extinct, Food chain, Water cycle, Global warming, Electricity, Earthquake, Evolution
 What Are They Like? | Lazy, Brave, Shy, Clumsy, Bossy, Generous, Stubborn, Messy, Grumpy, Nosy
 Superstitions | Black cat, Broken mirror, Walking under a ladder, Four-leaf clover, Friday the thirteenth, Crossed fingers, Wishing on a star, Lucky penny, Lucky horseshoe, Knock on wood
 Famous Books | Harry Potter, The Cat in the Hat, Alice in Wonderland, Charlotte's Web, The Wizard of Oz, Frankenstein, Romeo and Juliet, The Very Hungry Caterpillar, Where the Wild Things Are, The Jungle Book
 Kinds of Movies | Scary movie, Love story, Western, Comedy, Science fiction, Musical, Cartoon, Action, Mystery, Superhero
 Kinds of Music | Country, Heavy metal, Jazz, Hip-hop, Opera, Classical, Disco, Marching band, Rock and roll, Lullaby
-Life Online | Going viral, Video call, Password, Online shopping, Spam email, Selfie, Low battery, Virtual reality, Robot vacuum, Too much screen time
+Famous Superheroes | Superman, Batman, Spider-Man, Wonder Woman, The Hulk, Iron Man, Captain America, Thor, The Flash, Aquaman
 Good Manners | Saying please, Sharing, Holding the door, Waiting your turn, Chewing with your mouth closed, Covering a sneeze, Apologizing, Writing a thank-you note, Shaking hands, Whispering
 Oh No! | Flat tire, Burnt toast, Clogged toilet, Locked out, Spilled coffee, Dropped phone, Missed the bus, Power outage, Lost luggage, Shrunken sweater
 Precious Things | Diamond, Gold bar, Pearl necklace, Silver spoon, Wedding ring, Family photo, Free time, A best friend, Good health, Last slice of pizza
