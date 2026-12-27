@@ -112,7 +112,7 @@ Italian Restaurant | Spaghetti, Meatballs, Pizza, Ravioli, Lasagna, Garlic bread
 Say Cheese | Swiss cheese, Cheddar, Mozzarella stick, String cheese, Cottage cheese, Nacho cheese, Cream cheese, Grilled cheese, Cheese puffs, Mac and cheese
 Kinds of Bread | Baguette, Bagel, Croissant, Breadstick, Banana bread, Hot dog bun, Dinner roll, Tortilla, Cinnamon roll, Sliced bread
 Things You Can't See | Wind, Gravity, Sound, Germs, Wi-Fi, A smell, Electricity, Oxygen, Heat, A secret
-What's That Smell? | Fresh bread, Stinky feet, Skunk spray, Cut grass, Gasoline, Rotten eggs, New car, Bad breath, Movie popcorn, Wet dog
+Famous Movies | Titanic, Jaws, Star Wars, Frozen, Finding Nemo, Jurassic Park, The Lion King, Toy Story, Home Alone, Shrek
 Times of the Day | Sunrise, Breakfast, Rush hour, Recess, Lunchtime, Nap time, Snack time, Sunset, Bedtime, Midnight
 Holidays | Valentine's Day, Groundhog Day, Thanksgiving, New Year's Eve, Fourth of July, Mother's Day, Easter, St. Patrick's Day, Earth Day, April Fools' Day
 Life's Big Moments | First steps, Graduation, Getting a driver's license, First day of school, Losing a tooth, Retirement, Learning to ride a bike, Getting married, Buying a house, Turning one hundred
@@ -139,7 +139,7 @@ What's That Sound? | Burp, Squeak, Splash, Hiccup, Boom, Buzz, Crunch, Sizzle, C
 Tricky Jobs | Lawyer, Teacher, President, Weather reporter, Spy, Mime, Babysitter, Librarian, Movie star, Tooth fairy
 Family Reunion | Grandma, Uncle, Twin sister, Stepbrother, Cousin, Mother-in-law, Great-grandfather, Only child, Nephew, Godmother
 The Solar System | The Sun, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto
-Opposites | Hot and cold, Day and night, Big and small, Fast and slow, Happy and sad, Old and young, Up and down, Full and empty, Loud and quiet, Wet and dry
+Cartoon Characters | Mickey Mouse, SpongeBob, Bugs Bunny, Scooby-Doo, Homer Simpson, Charlie Brown, Garfield, Tom and Jerry, Winnie the Pooh, Pikachu
 World Records | Tallest person, Longest fingernails, Biggest pumpkin, Fastest runner, Loudest burp, Oldest person, Strongest person, Most tattoos, Longest beard, Largest pizza
 Bad Ideas | Touching a hot stove, Texting while walking, Running with scissors, Petting a shark, Eating yellow snow, Forgetting your parachute, Waking a bear, Cutting your own hair, Licking a frozen pole, Shaking a soda can
 Money Matters | Rich, Broke, Taxes, Bank robbery, Tip jar, Piggy bank, Winning the lottery, Shopping spree, Allowance, Yard sale
