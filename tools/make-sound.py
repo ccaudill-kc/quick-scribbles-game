@@ -15,16 +15,16 @@ PIZZ=45
 def hit(z,d,v,root='Bb'):   # full band landing on one chord, then stopping dead
     return [(TRUMPET,58,chord(z,d,'D4 F4 Bb4',v)),(HORN,40,chord(z,d,'Bb3 D4',v)),(TROMB,84,chord(z,d,'Bb2 F3 Bb3',v)),
      (TUBA,64,[(z,d,N('Bb1'),v+6)]),(TIMP,64,[(z,.9,N('Bb2'),v+4)])]
-def last_ten(speed_up=True):
+def last_ten():
     """Ten seconds of ticking that grows louder, then the band lands on zero."""
-    beats=[0,1,2,3,4,5]+([5+i/2 for i in range(1,8)] if speed_up else [6,7,8])
+    beats=[0,1,2,3,4,5]+[5+i/2 for i in range(1,8)]   # twice as fast for the second half
     ticks=[(t,.1,76 if i%2==0 else 77,int(66+44*t/9)) for i,t in enumerate(beats)]
     run=[(9+i/4,N(p)) for i,p in enumerate(['F4','D4','C4','A3'])]      # plucked strings walk down to the hit
     ticks+=[(t,.1,76 if i%2==0 else 77,127) for i,(t,_) in enumerate(run)]
     z=10
     return 11.5,z,[(DRUMS,64,ticks+[(z,.4,36,104),(z,.7,49,62)]),
      (PIZZ,64,[(t,.2,p,127) for t,p in run]+[(t,.2,p-12,120) for t,p in run])]+hit(z,.42,92)
-ALL={'pencils-down':last_ten,'steady':lambda:last_ten(False)}
+ALL={'pencils-down':last_ten}
 
 def make(item):
     name,fn=item; dur,lead,parts=fn(); rng=np.random.default_rng(3); T=mido.second2tick

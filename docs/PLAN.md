@@ -42,7 +42,7 @@
 ## Phase 4: Testing
 
 - [x] Card format and rules tests
-- [x] All 135 cards measured on seven screen sizes: every word visible and none cut off
+- [x] All 135 cards measured on ten screen sizes, phone to laptop: every word visible and none cut off
 - [x] Full games across separate browsers: joining, a mid-round refresh, a dropped phone, a late arrival, scoring
 
 ## Phase 5: Launch

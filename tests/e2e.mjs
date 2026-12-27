@@ -149,7 +149,9 @@ async function fullGame() {
 
 async function mishaps() {
   const [mum, code] = await host('Mum');
-  const [ana, ben] = await Promise.all([guest('Ana', code), guest('Ben', code)]); await on('lobby', ana, ben);
+  // One after the other, because turns follow the order people joined.
+  const ana = await guest('Ana', code); await on('lobby', ana);
+  const ben = await guest('Ben', code); await on('lobby', ben);
   await press(mum, 'Go!'); await on('draw', mum, ana, ben);
 
   const nana = await guest('Nana', code, 768, 1024);

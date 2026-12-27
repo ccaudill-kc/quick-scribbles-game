@@ -16,7 +16,7 @@ A 60-second drawing party game for the family. Everyone uses their own phone, ta
 1. Get these files onto the `main` branch.
 2. **Settings → General → Danger Zone → Change visibility → Public.** GitHub Pages needs a public repository on the free plan. With GitHub Pro you can skip this step.
 3. **Settings → Pages → Source: Deploy from a branch → `main`, `/ (root)` → Save.**
-4. After a minute or two, the address appears at the top of that page. Open it on each phone.
+4. After a minute or two, the game is live at `https://ccaudill-kc.github.io/quick-scribbles-game/`. Open it on each phone.
 
 There is no build step. Any change pushed to `main` goes live by itself.
 
@@ -47,4 +47,4 @@ To play locally, run `npm start`. To test, run `npm install`, then `npm test` (c
 
 The project plan is in [docs/PLAN.md](docs/PLAN.md).
 
-Fonts: Ranchers and Signika (SIL Open Font License). Networking: PeerJS (MIT). Sound instruments: MuseScore General soundfont (MIT). Licences sit beside the files. All cards were written for this project.
+Fonts: Ranchers and Signika (SIL Open Font License). Networking: PeerJS (MIT). Sound instruments: MuseScore General soundfont (MIT). The font and PeerJS licences sit beside their files. All cards were written for this project.
