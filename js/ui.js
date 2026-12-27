@@ -37,8 +37,6 @@ const DOODLES = [
   '<svg viewBox="0 0 70 60"><path pathLength="1" d="M15 24 13 7l13 9c6-2 13-2 18 0L57 7l-2 17c4 14-6 27-20 27S11 38 15 24M26 29v4M44 29v4M32 38h6l-3 3zM35 41c-1 4-6 4-7 1M35 41c1 4 6 4 7 1M16 36 3 34M17 41 5 45M54 36l13-2M53 41l12 4"/></svg>',
 ];
 const BELL = '<svg viewBox="0 0 48 44"><path d="M24 3c10 0 15 8 15 18v8l5 6H4l5-6v-8C9 11 14 3 24 3z" fill="#fffaf0" stroke="#3a1520" stroke-width="4" stroke-linejoin="round"/><path d="M18 37a6 6 0 0 0 12 0z" fill="#3a1520"/></svg>';
-const SOUND_ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9c1.5 2 1.5 4 0 6M18.5 6.5c3 3.5 3 7.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const SOUND_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 /* ---------- before the party ---------- */
 const sign = () =>
@@ -251,12 +249,11 @@ export function renderScreen(ui, act) {
   return h('div', { class: `screen s-${name}` }, kids);
 }
 
-export function renderBar(v, muted, act) {
+export function renderBar(v, act) {
   const me = v.players.find((p) => p.id === v.me);
   return [
     h('span', { class: 'chip' }, v.code),
     h('span', { class: 'mypts' }, h('b', {}, me.name), ' ', h('span', {}, s(me.total, 'point'))),
-    h('button', { type: 'button', class: 'icon', 'data-k': 'mute', 'aria-label': muted ? 'Turn sound on' : 'Turn sound off', onclick: act.mute }, svg(muted ? SOUND_OFF : SOUND_ON)),
     h('button', { type: 'button', class: 'exit', 'data-k': 'exit', onclick: act.leaveAsk }, 'Leave'),
   ];
 }

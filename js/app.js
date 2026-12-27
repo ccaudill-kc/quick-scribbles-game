@@ -3,7 +3,6 @@ import { CONFIG } from './config.js';
 import * as G from './game.js';
 import { openHub, joinHub, newCode, cleanCode, newId } from './net.js';
 import { renderScreen, renderBar, screenOf, swap, ask } from './ui.js';
-import { sounds, buzz, isMuted, setMuted } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = { screen: 'home', view: null, busy: false, error: '', form: { name: '', code: '' } };
@@ -35,7 +34,7 @@ function render() {
   app.firstChild.classList.toggle('enter', changed);
   document.body.dataset.screen = name;
   $('bar').hidden = !ui.view;
-  if (ui.view) swap($('bar'), renderBar(ui.view, isMuted(), act));
+  if (ui.view) swap($('bar'), renderBar(ui.view, act));
   if (changed) {
     shown = name;
     scrollTo(0, 0);
@@ -47,20 +46,12 @@ function render() {
 function banner(text) { const b = $('banner'); b.textContent = text || ''; b.hidden = !text; }
 
 function showView(next) {
-  const was = ui.view;
   ui.view = next; ui.busy = false; ui.error = '';
   deadline = performance.now() + next.msLeft;
-  if (was?.phase !== next.phase) {
-    lastSecond = null;
-    if (next.phase === 'draw') { sounds.go(); buzz(120); }
-    if (next.phase === 'stop' && was) { sounds.bell(); buzz([200, 80, 200, 80, 300]); }
-    if (next.phase === 'final' && was) sounds.win();
-  } else if (next.phase === 'guess' && was.spot.id === next.spot.id && next.spot.gained > was.spot.gained) sounds.point();
   render();
 }
 
 /* ---------- the clock ---------- */
-let lastSecond = null;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function paintClock() {
   const phase = ui.view?.phase;
@@ -70,16 +61,13 @@ function paintClock() {
   if (phase === 'ready') {
     const el = document.querySelector('[data-count]');
     if (el) el.textContent = String(Math.max(1, secs));
-    if (secs !== lastSecond && secs > 0) sounds.count();
   } else {
     const climb = 1 - (calm.matches ? secs * 1000 : ms) / (CONFIG.roundSeconds * 1000);
     document.querySelector('[data-puck]')?.style.setProperty('--climb', Math.min(1, Math.max(0, climb)));
     const el = document.querySelector('[data-secs]');
     if (el) el.textContent = String(secs);
     document.body.classList.toggle('last-ten', secs <= 10);
-    if (secs !== lastSecond && secs <= 10 && secs > 0) sounds.tick();
   }
-  lastSecond = secs;
 }
 (function loop() { paintClock(); requestAnimationFrame(loop); })();
 
@@ -248,8 +236,6 @@ const act = {
     G.removePlayer(game, p.id);
     publish();
   },
-
-  mute() { setMuted(!isMuted()); render(); },
 
   async leaveAsk() {
     const ok = game

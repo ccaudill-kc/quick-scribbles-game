@@ -33,9 +33,9 @@
 ## Phase 3: Screens
 
 - [x] Yellow carnival booth, striped awning, lit sign, ticket-stub players
-- [x] Strongman-tower timer: the puck climbs for 60 seconds and rings the bell
+- [x] Strongman-tower timer: the puck climbs to the bell over 60 seconds
 - [x] Plus and minus on each player's turn and on the scores screen, on the gamemaster's phone only
-- [x] Sound, vibration and a mute button
+- [x] Silent: no sounds or vibration
 - [x] Home-screen icon for iPhone and Android
 - [x] Fits small phones, tablets and sideways screens
 

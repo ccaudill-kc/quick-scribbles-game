@@ -98,7 +98,7 @@ async function fullGame() {
   await dad.reload(); await on('draw', dad);
   assert.equal(await dad.locator('.card h1').textContent(), cards[0]);
   await on('stop', dad, mia, leo); await shot(mia, '10-stop');
-  step('gamemaster refreshed mid-round, kept the same card, and every phone was back for the bell');
+  step('gamemaster refreshed mid-round, kept the same card, and every phone was back for pencils down');
 
   await press(dad, 'Start guessing'); await on('guess', dad, mia, leo); await shot(dad, '11-guess-mine');
   assert.equal(await dad.locator('.items li').count(), 10);

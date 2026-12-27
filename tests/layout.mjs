@@ -28,7 +28,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
       const view = { phase, code: 'WMXW', round: 12, deck: 'mix', me: isHost ? 'p0' : 'p1', isHost, hostName: isHost ? 'Dad' : 'WWWWWWWWWWWWWW', msLeft: 60000, players,
         card, spot: { ...players[1], id: mine ? (isHost ? 'p0' : 'p1') : 'p2', category: card.category, tier: card.tier, answers: mine ? card.items : null, turn: 1, turns: 3, next: 'WWWWWWWWWWWWWW' } };
       document.body.dataset.screen = phase; bar.hidden = false;
-      bar.replaceChildren(...renderBar(view, false, act));
+      bar.replaceChildren(...renderBar(view, act));
       app.replaceChildren(renderScreen({ view }, act)); scrollTo(0, 0);
     };
     const inspect = (label, mustFit) => {

@@ -50,8 +50,7 @@ h1, h2, .btn, .turn { word-spacing: .14em; }
 .chip { font: 1.35rem/1 var(--sign); letter-spacing: .08em; }
 .mypts { flex: 1; min-width: 0; display: flex; justify-content: center; gap: .3em; white-space: nowrap; }
 .mypts b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.icon, .exit { min-height: 44px; min-width: 44px; background: none; border: 0; border-radius: 10px; }
-.icon svg { width: 26px; height: 26px; display: block; margin: auto; }
+.exit { min-height: 44px; min-width: 44px; background: none; border: 0; border-radius: 10px; }
 .exit { text-decoration: underline; text-underline-offset: 3px; padding: 0 .25rem; }
 #banner { background: var(--ink); color: var(--paper); text-align: center; padding: .5rem 1rem; margin-top: .35rem; }
 
