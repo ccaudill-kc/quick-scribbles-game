@@ -20,6 +20,10 @@ A 60-second drawing party game for the family. Everyone uses their own phone for
 
 There is no build step. Any change pushed to `main` goes live by itself.
 
+## Add it to an iPhone home screen
+
+Open the address in Safari, tap **Share → Add to Home Screen → Add**. It appears as **Scribbles** with its own icon. On Android, use Chrome's menu → **Add to Home screen**.
+
 ## Good to know
 
 - **Put every phone on the same Wi-Fi.** Phones talk directly to each other, and that is where it works best. A phone on mobile data may not get through.

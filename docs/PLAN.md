@@ -36,6 +36,7 @@
 - [x] Strongman-tower timer: the puck climbs for 60 seconds and rings the bell
 - [x] Plus and minus on each player's turn and on the scores screen, on the gamemaster's phone only
 - [x] Sound, vibration and a mute button
+- [x] Home-screen icon for iPhone and Android
 - [x] Fits small phones, tablets and sideways screens
 
 ## Phase 4: Testing

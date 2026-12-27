@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" fill="#ffcb1f"/>
+  <!-- awning -->
+  <path d="M0 0h180v46a18 18 0 0 1-36 0 18 18 0 0 1-36 0 18 18 0 0 1-36 0 18 18 0 0 1-36 0 18 18 0 0 1-36 0z" fill="#3a1520" transform="translate(0 6)"/>
+  <path d="M0 0h36v46a18 18 0 0 1-36 0zM72 0h36v46a18 18 0 0 1-36 0zM144 0h36v46a18 18 0 0 1-36 0z" fill="#d3281f"/>
+  <path d="M36 0h36v46a18 18 0 0 1-36 0zM108 0h36v46a18 18 0 0 1-36 0z" fill="#fffaf0"/>
+  <!-- scribble -->
+  <path d="M20 132c8-30 26-38 27-18s-9 38 3 38 14-44 27-42 -8 40 5 43c8 2 12-3 17-8" fill="none" stroke="#3a1520" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- pencil -->
+  <g transform="translate(97 150) rotate(-45)" stroke="#3a1520" stroke-width="6" stroke-linejoin="round">
+    <path d="M0 0 22-14H82a5 5 0 0 1 5 5V9a5 5 0 0 1-5 5H22z" fill="#d3281f"/>
+    <path d="M0 0 22-14V14z" fill="#fffaf0"/>
+    <path d="M68-14H82a5 5 0 0 1 5 5V9a5 5 0 0 1-5 5H68z" fill="#fffaf0"/>
+    <path d="M0 0 9-5.7V5.7z" fill="#3a1520"/>
+  </g>
+</svg>
