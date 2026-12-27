@@ -101,17 +101,19 @@ async function fullGame() {
   await shot(dad, '06-ready');
   await Promise.all([dad, mia, leo].map((p) => p.waitForFunction(() => document.querySelector('[data-count]')?.textContent === 'GO!'))); if (SHOTS) await mia.screenshot({ path: `${SHOTS}/06b-go.png` });
   await on('draw', dad, mia, leo);
-  const goes = [];
+  const shown = [];
   for (const p of [dad, mia, leo]) {
-    const { counts, drawAt } = await heard(p);
+    const { counts, sounds, drawAt } = await heard(p);
+    shown.push(drawAt);
+    if (p !== dad) { assert.equal(counts.length + sounds.length, 0, `${p.who}: only the gamemaster's phone makes sound`); continue; }
     assert.equal(counts.length, 1, `${p.who}: hears one unbroken 3, 2, 1, GO`);
     assert.ok(!counts[0].cut && counts[0].from < 0.25, `${p.who}: hears it from the 3`);
-    goes.push(counts[0].at + (3 - counts[0].from) * 1000);
-    assert.ok(Math.abs(drawAt - goes.at(-1) - 800) < 400, `${p.who}: the card follows GO`);
+    const go = counts[0].at + (3 - counts[0].from) * 1000;
+    assert.ok(Math.abs(drawAt - go - 800) < 400, `${p.who}: the card follows GO`);
   }
-  const apart = Math.max(...goes) - Math.min(...goes);
-  assert.ok(apart < 150, `GO lands together, ${apart.toFixed()}ms apart`);
-  step(`3, 2, 1, GO! lands on every phone within ${apart.toFixed()}ms, then the cards appear`);
+  const apart = Math.max(...shown) - Math.min(...shown);
+  assert.ok(apart < 300, `cards appear together, ${apart}ms apart`);
+  step(`3, 2, 1, GO! plays on the gamemaster's phone, and the cards appear on every phone within ${apart}ms`);
   const cards = await Promise.all([dad, mia, leo].map((p) => p.locator('.card h1').textContent()));
   assert.equal(new Set(cards).size, 3);
   const clocks = await Promise.all([dad, mia, leo].map(async (p) => +(await p.locator('[data-secs]').textContent())));
@@ -134,13 +136,14 @@ async function fullGame() {
   await on('stop', dad, mia, leo); await dad.waitForTimeout(300);
   for (const p of [dad, mia, leo]) {
     const { sounds, stopAt } = await heard(p), last = sounds.at(-1);
+    if (p !== dad) { assert.equal(sounds.length, 0, `${p.who}: stays silent`); continue; }
     assert.equal(sounds.filter((s) => !s.cut).length, 1, `${p.who}: one sound plays through`);
     assert.ok(sounds.every((s) => s.clock <= 10), `${p.who}: silent until 10 seconds are left`);
-    if (p !== dad) assert.ok(sounds.length === 1 && last.from < 0.25, `${p.who}: hears all the ticking, unbroken: ${JSON.stringify(sounds)}`);
+    assert.equal(sounds.length, 1, `${p.who}: the ticking is unbroken: ${JSON.stringify(sounds)}`);
     const off = last.at + (10 - last.from) * 1000 - stopAt;
     assert.ok(Math.abs(off) < 500, `${p.who}: the hit lands on pencils down (${off.toFixed()}ms off)`);
   }
-  step('the last 10 seconds tick down and the hit lands at zero, even on a phone that refreshed');
+  step('only the gamemaster hears the ticking, and the hit lands at zero even after a refresh');
   await shot(mia, '10-stop');
   step('gamemaster refreshed mid-round, kept the same card, and every phone was back for pencils down');
 
@@ -191,6 +194,7 @@ async function mishaps() {
   await press(mum, "Everyone's finished"); await on('stop', mum, ana, ben, nana); await mum.waitForTimeout(300);
   for (const p of [mum, ana, ben, nana]) {
     const { sounds } = await heard(p);
+    if (p !== mum) { assert.equal(sounds.length, 0, `${p.who}: stays silent`); continue; }
     assert.equal(sounds.at(-1).from, 10, `${p.who}: goes straight to the hit`);
     assert.equal(sounds.filter((s) => !s.cut).length, 1, `${p.who}: the ticking stopped`);
   }

@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import * as G from './game.js';
 import { openHub, joinHub, newCode, cleanCode, newId } from './net.js';
-import { countIn, lastTen } from './jingle.js';
+import { countIn, lastTen, useSound } from './jingle.js';
 import { renderScreen, renderBar, screenOf, swap, ask, showRules, hideRules } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -166,7 +166,7 @@ const WHY = {
   full: () => 'This party is full.',
 };
 function giveUp(message, screen = ui.screen === 'reopening' ? 'join' : ui.screen) {
-  hub?.close(); link?.close(); countIn.quiet(); lastTen.quiet();
+  hub?.close(); link?.close(); useSound(false);
   hub = link = game = null;
   Object.assign(ui, { view: null, busy: false, error: message, screen });
   document.body.classList.remove('last-ten');
@@ -214,6 +214,7 @@ const act = {
     game = G.createGame({ code: newCode(), hostId: newId(), hostName: ui.form.name });
     const used = store.get('qs-used');
     if (Array.isArray(used)) game.used = used;
+    useSound(true);
     runParty(false);
   },
 
@@ -308,6 +309,7 @@ function boot() {
     if (saved.role === 'host') {
       ({ game, token } = saved);
       for (const p of game.players) p.online = p.id === game.hostId;
+      useSound(true);
       runParty(true);
     } else {
       ui.playerId = saved.id;

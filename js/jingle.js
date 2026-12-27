@@ -1,12 +1,14 @@
 // The game's two sounds: "3, 2, 1, GO!" before a round, and ten seconds of ticking
 // that ends in a big hit at zero. Each is one recording that builds up to its big
 // moment, so whatever the clock says, we know where to be in it.
-let ctx;
+// Only the gamemaster's device plays them, so a room full of phones doesn't echo.
+let ctx, on = false;
 const all = [];
 
-// Phones only allow sound after a tap. Joining a party takes one, so the sounds are
+// Phones only allow sound after a tap. Opening the party takes one, so the sounds are
 // always ready by the time a round starts.
 function wake() {
+  if (!on) return;
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AC) return;
   if (!ctx) {
@@ -17,12 +19,17 @@ function wake() {
   }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
+/** Turned on by the gamemaster's device, and off when the party is over. */
+export function useSound(yes) {
+  on = yes;
+  for (const sound of all) sound.quiet();
+  wake();
+}
 addEventListener('click', wake);
 document.addEventListener('visibilitychange', () => { if (ctx && !document.hidden) wake(); });
 
 /** `moment` is how many seconds into the recording the big moment comes. */
 function recording(url, moment) {
-  const file = fetch(url).then((r) => r.arrayBuffer()).catch(() => null);
   let tune, playing = null, startedAt = 0, over = true;
 
   const hush = () => { if (playing) playing.stop(); playing = null; };
@@ -38,9 +45,9 @@ function recording(url, moment) {
   };
 
   const sound = {
-    load() { file.then((data) => data && ctx.decodeAudioData(data, (b) => { tune = b; }, () => {})); },
+    load() { fetch(url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data, (b) => { tune = b; }, () => {})).catch(() => {}); },
     /** Get ready for a new round. */
-    arm() { hush(); over = false; },
+    arm() { hush(); over = !on; },
     /** Keep in step with a clock that has this long to go until the big moment. */
     follow(msLeft) {
       if (over || msLeft > moment * 1000) return;
