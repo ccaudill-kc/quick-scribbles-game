@@ -117,6 +117,31 @@ test('removing the player who is up does not strand the game', () => {
   assert.ok(g.players.some((p) => p.id === 'h'));
 });
 
+test('points goal: set in the lobby, checked after everyone has had a turn, ties play on', () => {
+  const g = party(2);
+  assert.equal(g.goal, 30);
+  G.setGoal(g, 10);
+  const give = (id, n) => { for (let i = 0; i < n; i++) G.adjust(g, id, 1); };
+  const race = () => G.viewFor(g, 'p1', 0).race;
+  toGuess(g); give('h', 10);
+  assert.equal(race(), 'open', 'others still have their turn');
+  G.setGoal(g, 50);
+  assert.equal(g.goal, 10, 'the goal holds for the whole game');
+  G.nextTurn(g); G.nextTurn(g);
+  assert.equal(race(), 'won');
+  give('p1', 10); assert.equal(race(), 'tied');
+  give('p1', 2); assert.equal(race(), 'won', 'the higher score wins when both pass the goal');
+  assert.ok(G.deal(g, 0), 'the gamemaster can keep playing');
+  assert.equal(race(), 'open');
+  g.phase = 'score'; G.finish(g); G.playAgain(g);
+  assert.equal(g.goal, 10, 'a replay keeps the goal until it is changed');
+  G.setGoal(g, 0); toGuess(g); give('h', 60); g.phase = 'score';
+  assert.equal(race(), 'open', 'no limit');
+  g.phase = 'lobby';
+  for (const [n, want] of [[3, 5], [999, 200], [-5, 0]]) { G.setGoal(g, n); assert.equal(g.goal, want); }
+  delete g.goal; assert.equal(G.viewFor(g, 'h', 0).goal, 0, 'a party saved before goals existed still opens');
+});
+
 test('finish, correct a score, play again', () => {
   const g = party(2);
   toGuess(g); G.adjust(g, 'h', 1); G.nextTurn(g); G.nextTurn(g);

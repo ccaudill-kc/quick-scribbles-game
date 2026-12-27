@@ -18,6 +18,7 @@ export function createGame({ code, hostId, hostName }) {
     phase: 'lobby', // lobby, ready, draw, stop, guess, score, final
     round: 0,
     deck: 'easy',
+    goal: CONFIG.goal, // points to win; 0 means no limit
     players: [newPlayer(hostId, cleanName(hostName))],
     order: [], turn: 0,
     endsAt: 0,
@@ -66,6 +67,18 @@ const BETWEEN_ROUNDS = ['lobby', 'score'];
 
 export function setDeck(g, deck) {
   if (BETWEEN_ROUNDS.includes(g.phase) && deck in DECK_NAMES) g.deck = deck;
+}
+
+/** Points to win, set before each game. 0 means no limit. */
+export function setGoal(g, goal) {
+  if (g.phase === 'lobby' && Number.isInteger(goal)) g.goal = goal <= 0 ? 0 : Math.min(200, Math.max(5, goal));
+}
+
+/** Once everyone has had their turn: has someone reached the goal, and are they alone in front? */
+export function raceState(g) {
+  const top = Math.max(...g.players.map(total));
+  if (g.phase !== 'score' || !g.goal || top < g.goal) return 'open';
+  return g.players.filter((p) => total(p) === top).length > 1 ? 'tied' : 'won';
 }
 
 function shuffle(list, rng) {
@@ -161,6 +174,7 @@ export function viewFor(g, id, now) {
   };
   const view = {
     phase: g.phase, code: g.code, round: g.round, deck: g.deck,
+    goal: g.goal ?? 0, race: raceState(g),
     me: id, isHost: id === g.hostId, hostName: host.name,
     msLeft: g.phase === 'ready' || g.phase === 'draw' ? Math.max(0, g.endsAt - now) : 0,
     players: g.players.map((p) => ({

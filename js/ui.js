@@ -97,6 +97,17 @@ const deckPicker = (v, act) => h('fieldset', { class: 'decks' }, h('legend', {},
   Object.entries(DECK_NAMES).map(([key, label]) => h('label', { class: `deck ${key}` },
     h('input', { type: 'radio', name: 'deck', value: key, checked: v.deck === key, 'data-k': `deck-${key}`, onchange: () => act.host_('deck', key) }), label)));
 
+const goalPicker = (v, act) => {
+  const set = (n) => () => act.host_('goal', n);
+  return h('fieldset', { class: 'goal' }, h('legend', {}, 'Points to win'),
+    h('span', { class: 'pm' },
+      h('button', { type: 'button', 'data-k': 'goal-less', 'aria-label': 'Lower the goal by 5', disabled: !v.goal || v.goal <= 5, onclick: set(v.goal - 5) }, '−'),
+      h('b', { class: 'pts', 'aria-live': 'polite' }, v.goal ? String(v.goal) : '–'),
+      h('button', { type: 'button', 'data-k': 'goal-more', 'aria-label': 'Raise the goal by 5', disabled: !v.goal || v.goal >= 200, onclick: set(v.goal + 5) }, '+')),
+    h('label', { class: 'deck' }, h('input', { type: 'checkbox', checked: !v.goal, 'data-k': 'goal-none', onchange: set(v.goal ? 0 : CONFIG.goal) }), 'No limit'));
+};
+const goalLine = (v) => (v.goal ? `First to ${v.goal} wins.` : 'No points limit.');
+
 const ticket = (p, v, note, ...extra) => h('li', { class: `ticket ${p.id === v.me ? 'me' : ''} ${p.online ? '' : 'away'}` },
   h('span', { class: 'who' }, h('b', {}, p.name),
     !p.online ? h('small', {}, 'Phone disconnected') : note && h('small', {}, note)), extra);
@@ -116,10 +127,10 @@ function lobby(v, act) {
     h('h2', {}, `${s(here, 'player')} here`),
     h('ul', { class: 'tickets two' }, v.players.map((p) => ticket(p, v, p.host && 'Gamemaster', v.isHost && !p.host && removeBtn(p, act)))),
     v.isHost
-      ? [deckPicker(v, act), h('div', { class: 'stack' },
+      ? [deckPicker(v, act), goalPicker(v, act), h('div', { class: 'stack' },
         button('Go!', () => act.host_('go'), 'go', { disabled: short > 0, 'data-k': 'go' }),
         short > 0 && waiting('You need at least one more player.'))]
-      : waiting(`${DECK_NAMES[v.deck]} deck. Waiting for ${v.hostName} to hit Go.`),
+      : waiting(`${DECK_NAMES[v.deck]} deck. ${goalLine(v)} Waiting for ${v.hostName} to hit Go.`),
   ];
 }
 
@@ -196,11 +207,17 @@ const ranked = (v) => [...v.players].sort((a, b) => b.total - a.total);
 function score(v, act) {
   const me = v.players.find((p) => p.id === v.me);
   const enough = v.players.filter((p) => p.online).length >= CONFIG.minPlayers;
+  const [first] = ranked(v), ahead = v.players.filter((p) => p.total === first.total).map((p) => p.name);
+  const news = v.race === 'won' ? `${first.name} reached ${v.goal}!`
+    : v.race === 'tied' ? `${names(ahead)} are tied at ${first.total}. Play a tiebreaker!` : null;
+  const another = (label, cls) => button(label, () => act.host_('go'), cls, { 'data-k': 'go', disabled: !enough });
+  const finish = (label, cls) => button(label, () => act.host_('finish'), cls, { 'data-k': 'finish' });
   return [
     h('h1', { class: 'title', tabindex: -1 }, `Round ${v.round} scores`),
     v.isHost
-      ? h('p', { class: 'lead' }, 'Use − and + to fix anyone’s points before the next round.')
+      ? h('p', { class: 'lead' }, `${v.goal ? goalLine(v) : ''} Use − and + to fix anyone’s points.`.trim())
       : h('p', { class: 'mine' }, h('b', {}, String(me.total)), me.total === 1 ? ' point' : ' points'),
+    news && h('p', { class: 'news', role: 'status' }, news),
     // The gamemaster's list keeps its order so rows never move under a thumb.
     h('ul', { class: 'tickets' }, (v.isHost ? v.players : ranked(v)).map((p) => ticket(p, v,
       roundNote(p),
@@ -208,12 +225,12 @@ function score(v, act) {
       v.isHost && !p.host && !p.online && removeBtn(p, act)))),
     v.isHost
       ? [deckPicker(v, act), h('div', { class: 'stack' },
-        button('Next round', () => act.host_('go'), 'big', { 'data-k': 'go', disabled: !enough }),
+        v.race === 'won' ? finish('Crown the winner', 'big') : another(v.race === 'tied' ? 'Play the tiebreaker' : 'Next round', 'big'),
         !enough && waiting('You need at least one more player.'),
         h('div', { class: 'row' },
           button('Back to guessing', () => act.host_('prev'), 'plain grow', { 'data-k': 'prev' }),
-          button('Finish the game', () => act.host_('finish'), 'plain grow', { 'data-k': 'finish' })))]
-      : waiting(`${v.hostName} is checking the points.`),
+          v.race === 'won' ? another('Keep playing', 'plain grow') : finish('Finish the game', 'plain grow')))]
+      : waiting(`${v.goal && !news ? `${goalLine(v)} ` : ''}${v.hostName} is checking the points.`),
   ];
 }
 

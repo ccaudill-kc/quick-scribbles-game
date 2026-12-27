@@ -83,7 +83,12 @@ async function fullGame() {
   step('invite link fills in the code; names are shown as plain text');
 
   await dad.getByText('Hard', { exact: true }).click();
-  await mia.getByText('Hard deck.').waitFor();
+  await mia.getByText('Hard deck. First to 30 wins.').waitFor();
+  await dad.getByText('No limit', { exact: true }).click(); await mia.getByText('No points limit.').waitFor();
+  await dad.getByText('No limit', { exact: true }).click(); await mia.getByText('First to 30 wins.').waitFor();
+  for (const n of [25, 20, 15, 10, 5]) { await press(dad, 'Lower the goal by 5'); await mia.getByText(`First to ${n} wins.`).waitFor(); }
+  assert.equal(await mia.getByRole('button', { name: /goal/ }).count(), 0, 'only the gamemaster sets the goal');
+  step('the gamemaster sets the points goal and everyone sees it');
   await shot(dad, '04-lobby-host'); await shot(mia, '05-lobby-guest');
   await press(dad, 'Go!'); await on('ready', dad, mia, leo); await shot(dad, '06-ready');
   await on('draw', dad, mia, leo);
@@ -140,7 +145,9 @@ async function fullGame() {
   await shot(dad, '14-score-host'); await shot(mia, '15-score-guest');
   step('points can be fixed on the scores screen, only by the gamemaster');
 
-  await press(dad, 'Finish the game'); await on('final', dad, mia, leo);
+  await Promise.all([dad, mia, leo].map((p) => p.getByText('Mia reached 5!').waitFor()));
+  assert.equal(await dad.getByRole('button', { name: 'Keep playing' }).count(), 1);
+  await press(dad, 'Crown the winner'); await on('final', dad, mia, leo);
   await mia.getByText('Mia wins!').waitFor(); await shot(mia, '16-final'); await shot(dad, '17-final-host');
   await press(dad, 'Replay with party'); await on('lobby', dad, mia, leo);
   for (const p of [dad, mia, leo]) assert.equal(await p.locator('.s-lobby .ticket').count(), 3, 'the whole party is still here');

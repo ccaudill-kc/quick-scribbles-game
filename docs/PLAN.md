@@ -20,6 +20,8 @@
 - [x] Every player gets a different card; no repeats until a deck runs out
 - [x] Everything on the cards is something the family should know, ages 12 and over
 - [x] Points on trust: players say how many were guessed and the gamemaster adds them
+- [x] The gamemaster sets the points to win before each game; ties go to another round
+- [x] Replay with the same party and code
 - [x] Cards stay secret: a phone only receives what its player may see
 
 ## Phase 2: Parties

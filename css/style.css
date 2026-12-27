@@ -180,6 +180,10 @@ form.paper { display: grid; gap: 1rem; }
 .deck { position: relative; display: grid; place-items: center; min-height: 52px; background: var(--booth); border: var(--edge); border-radius: 8px; font-weight: 600; font-size: 1.05rem; cursor: pointer; }
 .deck input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .deck:has(:checked) { background: var(--ink); color: var(--booth); }
+.goal { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; align-items: center; gap: 1rem; }
+.goal legend { font: 400 1.6rem/1 var(--sign); padding: 0; margin-bottom: .6rem; }
+.goal .deck { flex: 1; }
+.news { padding: .8rem 1rem; background: var(--teal); color: var(--paper); border-radius: 8px; text-align: center; text-wrap: balance; overflow-wrap: anywhere; font: 400 1.7rem/1.1 var(--sign); word-spacing: .14em; }
 .deck:has(:focus-visible) { outline: 4px solid var(--teal); outline-offset: 2px; }
 
 /* ---------- the card ---------- */

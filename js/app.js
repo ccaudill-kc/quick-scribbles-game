@@ -135,6 +135,7 @@ setInterval(() => { if (game && ui.view && G.advanceClock(game, Date.now())) pub
 
 const HOST_MOVES = {
   deck: (d) => G.setDeck(game, d),
+  goal: (n) => G.setGoal(game, n),
   go: () => G.deal(game, Date.now()),
   stop: () => G.stopEarly(game),
   guess: () => G.startGuessing(game),

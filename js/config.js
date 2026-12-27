@@ -2,6 +2,7 @@
 export const CONFIG = {
   roundSeconds: 60,     // drawing time
   readySeconds: 3,      // "3, 2, 1" before the cards are revealed
+  goal: 30,             // points to win, until the gamemaster changes it in the lobby
   maxPlayers: 12,
   minPlayers: 2,
   resumeHours: 4,       // how long a phone remembers its party after a refresh
