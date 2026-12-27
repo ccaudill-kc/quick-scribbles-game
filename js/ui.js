@@ -54,7 +54,7 @@ function home(ui, act) {
       button('Join a party', () => act.go('join'), 'big plain', { 'data-k': 'join' })),
     h('details', { class: 'howto' }, h('summary', {}, 'How to play'),
       h('ol', {},
-        h('li', {}, 'Everyone needs a phone, some paper and a pencil.'),
+        h('li', {}, 'Everyone needs a phone, tablet or laptop, plus paper and a pencil.'),
         h('li', {}, 'One person starts the party and is the gamemaster. They play too.'),
         h('li', {}, 'When the gamemaster hits Go, you get a card with a category and ten things.'),
         h('li', {}, 'Draw as many as you can in 60 seconds. No letters, numbers or symbols.'),

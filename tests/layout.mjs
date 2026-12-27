@@ -1,4 +1,4 @@
-// Puts every card on the real screens at several phone sizes and measures that
+// Puts every card on the real screens at several phone, tablet and laptop sizes and measures that
 // every word is on screen, not cut off, and big enough to read.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -8,7 +8,7 @@ const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 // Heights are what is left once the browser's own bars are showing.
-const SIZES = [[320, 480], [360, 560], [375, 547], [390, 664], [412, 760], [740, 330], [768, 954]];
+const SIZES = [[320, 480], [360, 560], [375, 547], [390, 664], [412, 760], [740, 330], [768, 954], [1280, 600], [1440, 780], [1920, 950]];
 const site = await serve(8124);
 const browser = await chromium.launch();
 let bad = 0;

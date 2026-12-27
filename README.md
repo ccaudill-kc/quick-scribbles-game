@@ -1,6 +1,6 @@
 # Quick Scribbles
 
-A 60-second drawing party game for the family. Everyone uses their own phone for cards, timer and points, and draws on real paper.
+A 60-second drawing party game for the family. Everyone uses their own phone, tablet or laptop for cards, timer and points, and draws on real paper.
 
 ## How to play
 
