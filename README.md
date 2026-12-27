@@ -8,8 +8,8 @@ A 60-second drawing party game for the family. Everyone uses their own phone for
 2. Everyone else taps **Join a party** and enters the 4-letter access code and their name, or opens the invite link.
 3. The gamemaster picks a deck (Easy, Hard, Impossible, or Mix) and hits **Go!**
 4. Every phone shows a different card: one category, ten things to draw. You have 60 seconds. **No letters, numbers or symbols.**
-5. When the bell rings, take turns holding up your paper. The others see your category and shout guesses. Tap each one they get. Each is worth a point to you.
-6. On the scores screen the gamemaster can correct anyone with **−** and **+**, then start the next round or finish the game.
+5. When the bell rings, take turns holding up your paper. The others see your category and shout guesses while you check your list. Say how many they got, and the gamemaster adds your points with **−** and **+**.
+6. The scores screen shows everyone's points. The gamemaster can fix any of them there, then start the next round or finish the game.
 
 ## Put it online
 
@@ -32,12 +32,12 @@ There is no build step. Any change pushed to `main` goes live by itself.
 
 | To change | Edit |
 | --- | --- |
-| Cards | `js/cards.js`, one card per line |
+| Cards | `js/cards.js`, one card per line. Stick to things everyone 12 and over would know |
 | Round length, player limit, connection relay | `js/config.js` |
 | Colours and fonts | top of `css/style.css` |
 | Rules and scoring | `js/game.js` |
 
-To play locally, run `npm start`. To test, run `npm install`, then `npm test` (cards and rules) and `npm run test:e2e` (whole games across several browsers).
+To play locally, run `npm start`. To test, run `npm install`, then `npm test` (cards and rules), `npm run test:layout` (every card readable on every screen size) and `npm run test:e2e` (whole games across several browsers).
 
 The project plan is in [docs/PLAN.md](docs/PLAN.md).
 

@@ -55,7 +55,7 @@ function showView(next) {
     if (next.phase === 'draw') { sounds.go(); buzz(120); }
     if (next.phase === 'stop' && was) { sounds.bell(); buzz([200, 80, 200, 80, 300]); }
     if (next.phase === 'final' && was) sounds.win();
-  } else if (next.phase === 'guess' && was.spot.id === next.spot.id && next.spot.ticks.length > was.spot.ticks.length) sounds.point();
+  } else if (next.phase === 'guess' && was.spot.id === next.spot.id && next.spot.gained > was.spot.gained) sounds.point();
   render();
 }
 
@@ -103,9 +103,6 @@ function fromGuest(seat, msg) {
     publish();
   } else if (seats.get(seat.playerId) !== seat) {
     // Not a seated player: ignore.
-  } else if (msg.t === 'tick') {
-    G.tick(game, seat.playerId, msg.i, !!msg.on);
-    publish();
   } else if (msg.t === 'bye') {
     // Left on purpose. Keep the seat if they have points to come back to.
     const id = seat.playerId;
@@ -228,10 +225,6 @@ const act = {
   },
 
   host_(move, ...args) { if (game) { HOST_MOVES[move](...args); publish(); } },
-
-  tick(i, on) {
-    if (game) { G.tick(game, game.hostId, i, on); publish(); } else link?.send({ t: 'tick', i, on });
-  },
 
   async invite() {
     const url = `${location.origin}${location.pathname}#${ui.view.code}`;

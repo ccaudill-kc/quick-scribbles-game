@@ -58,7 +58,7 @@ function home(ui, act) {
         h('li', {}, 'One person starts the party and is the gamemaster. They play too.'),
         h('li', {}, 'When the gamemaster hits Go, you get a card with a category and ten things.'),
         h('li', {}, 'Draw as many as you can in 60 seconds. No letters, numbers or symbols.'),
-        h('li', {}, 'Take turns holding up your paper. You score a point for each one the others guess.'))),
+        h('li', {}, 'Take turns holding up your paper. Count how many the others guess, and the gamemaster adds your points.'))),
   ];
 }
 
@@ -139,13 +139,15 @@ const sittingOut = (v, title) => [
   h('p', { class: 'lead' }, "You arrived mid-round. You'll get a card next time, and you can help guess in a moment."),
 ];
 
+const itemList = (items) => h('ol', { class: 'items' }, items.map((i) => h('li', {}, i)));
+
 function draw(v, act) {
   return [
     h('div', { class: 'booth' }, tower(),
       v.card
         ? h('section', { class: `paper card ${v.card.tier}` },
           h('header', {}, h('h1', { tabindex: -1 }, v.card.category), tierTag(v.card.tier)),
-          h('ul', { class: 'items' }, v.card.items.map((i) => h('li', {}, i))),
+          itemList(v.card.items),
           h('p', { class: 'rule' }, 'No letters, numbers or symbols'))
         : h('section', { class: 'paper card' }, sittingOut(v, 'Round in progress'))),
     v.isHost && button("Everyone's finished", () => act.host_('stop'), 'link', { 'data-k': 'stop' }),
@@ -161,34 +163,34 @@ const stop = (v, act) => [
     : waiting(`${v.hostName} will start the guessing.`),
 ];
 
+const plusMinus = (p, act, shown = p.total) => h('span', { class: 'pm' },
+  h('button', { type: 'button', 'data-k': `m-${p.id}`, 'aria-label': `Take a point from ${p.name}`, disabled: p.total <= 0, onclick: () => act.host_('adjust', p.id, -1) }, '−'),
+  h('b', { class: 'pts' }, String(shown)),
+  h('button', { type: 'button', 'data-k': `p-${p.id}`, 'aria-label': `Give ${p.name} a point`, onclick: () => act.host_('adjust', p.id, 1) }, '+'));
+
 function guess(v, act) {
   const { spot } = v, mine = spot.id === v.me;
-  const count = spot.ticks.length;
-  const head = h('header', {}, h('h1', { tabindex: -1 }, spot.category), tierTag(spot.tier));
+  const hint = mine
+    ? `Count how many they guess${v.isHost ? '.' : `, then tell ${v.hostName}.`}`
+    : spot.answers
+      ? `${spot.name}'s phone dropped out, so here is their list.`
+      : `Shout out what you see! ${spot.name} has the list.`;
   return [
     h('p', { class: 'turn' }, mine ? 'Your turn. Hold up your paper!' : `What did ${spot.name} draw?`),
-    h('section', { class: `paper card ${spot.tier}` }, head,
-      spot.answers
-        ? [h('p', { class: 'hint' }, mine ? 'Tap each one when somebody guesses it.' : `${spot.name}'s phone dropped out, so you have the answers. Tap each one that gets guessed.`),
-          h('ul', { class: 'items picks' }, spot.answers.map((text, i) => {
-            const on = spot.ticks.includes(i);
-            return h('li', {}, h('button', { type: 'button', 'aria-pressed': String(on), 'data-k': `t${i}`, onclick: () => act.tick(i, !on) }, text));
-          }))]
-        : h('ul', { class: 'items blanks', 'aria-live': 'polite' }, Array.from({ length: 10 }, (_, i) =>
-          h('li', { class: spot.guessed[i] ? 'got' : '', 'aria-hidden': spot.guessed[i] ? null : 'true' }, spot.guessed[i] ?? '')))),
-    h('p', { class: 'tally' }, h('b', {}, String(count)), ' of 10 guessed'),
+    h('section', { class: `paper card ${spot.answers ? '' : 'mystery'}` },
+      h('header', {}, h('h1', { tabindex: -1 }, spot.category), tierTag(spot.tier)),
+      h('p', { class: 'hint' }, hint),
+      spot.answers && itemList(spot.answers)),
     v.isHost
-      ? h('div', { class: 'row dock' },
-        spot.turn > 0 && button('Back', () => act.host_('prev'), 'plain', { 'data-k': 'prev' }),
-        button(spot.next ? `Next: ${spot.next}` : 'See the scores', () => act.host_('next'), 'grow', { 'data-k': 'next' }))
-      : waiting(spot.next ? `${spot.next} is up next.` : 'Last one this round.'),
+      ? h('div', { class: 'dock' },
+        h('div', { class: 'award' }, h('b', {}, mine ? 'Your points' : `${spot.name}'s points`), plusMinus(spot, act, spot.gained)),
+        h('div', { class: 'row' },
+          spot.turn > 0 && button('Back', () => act.host_('prev'), 'plain', { 'data-k': 'prev' }),
+          button(spot.next ? `Next: ${spot.next}` : 'See the scores', () => act.host_('next'), 'grow', { 'data-k': 'next' })))
+      : [h('p', { class: 'tally', 'aria-live': 'polite' }, h('b', {}, String(spot.gained)), ` ${spot.gained === 1 ? 'point' : 'points'} this round`),
+        waiting(spot.next ? `${spot.next === v.players.find((p) => p.id === v.me).name ? 'You are' : `${spot.next} is`} up next.` : 'Last one this round.')],
   ];
 }
-
-const plusMinus = (p, act) => h('span', { class: 'pm' },
-  h('button', { type: 'button', 'data-k': `m-${p.id}`, 'aria-label': `Take a point from ${p.name}`, disabled: p.total <= 0, onclick: () => act.host_('adjust', p.id, -1) }, '−'),
-  h('b', { class: 'pts' }, String(p.total)),
-  h('button', { type: 'button', 'data-k': `p-${p.id}`, 'aria-label': `Give ${p.name} a point`, onclick: () => act.host_('adjust', p.id, 1) }, '+'));
 
 const roundNote = (p) => `${p.gained < 0 ? '−' : '+'}${Math.abs(p.gained)} this round`;
 const ranked = (v) => [...v.players].sort((a, b) => b.total - a.total);
@@ -199,7 +201,7 @@ function score(v, act) {
   return [
     h('h1', { class: 'title', tabindex: -1 }, `Round ${v.round} scores`),
     v.isHost
-      ? h('p', { class: 'lead' }, 'Guessed drawings are already counted. Use − and + to correct anyone.')
+      ? h('p', { class: 'lead' }, 'Use − and + to fix anyone’s points before the next round.')
       : h('p', { class: 'mine' }, h('b', {}, String(me.total)), me.total === 1 ? ' point' : ' points'),
     // The gamemaster's list keeps its order so rows never move under a thumb.
     h('ul', { class: 'tickets' }, (v.isHost ? v.players : ranked(v)).map((p) => ticket(p, v,
@@ -253,7 +255,7 @@ export function renderBar(v, muted, act) {
   const me = v.players.find((p) => p.id === v.me);
   return [
     h('span', { class: 'chip' }, v.code),
-    h('span', { class: 'mypts' }, h('b', {}, me.name), ` ${s(me.total, 'point')}`),
+    h('span', { class: 'mypts' }, h('b', {}, me.name), ' ', h('span', {}, s(me.total, 'point'))),
     h('button', { type: 'button', class: 'icon', 'data-k': 'mute', 'aria-label': muted ? 'Turn sound on' : 'Turn sound off', onclick: act.mute }, svg(muted ? SOUND_OFF : SOUND_ON)),
     h('button', { type: 'button', class: 'exit', 'data-k': 'exit', onclick: act.leaveAsk }, 'Leave'),
   ];

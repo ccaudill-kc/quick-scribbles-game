@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test tests/unit.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
+    "test:layout": "node tests/layout.mjs",
     "start": "node tests/serve.mjs"
   },
   "devDependencies": {

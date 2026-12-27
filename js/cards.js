@@ -1,4 +1,5 @@
 // The three decks. One card per line: "Category | item, item, ... (10 items)".
+// Stick to things the whole family would know without looking them up (ages 12 and over).
 // To add or change a card, edit a line here and run `npm test` to check the format.
 
 const EASY = `
@@ -29,7 +30,7 @@ Fast Food | Burger, Fries, Pizza, Hot dog, Taco, Soda, Milkshake, Ketchup, Chick
 Sweet Treats | Ice cream cone, Donut, Lollipop, Cookie, Chocolate bar, Cupcake, Candy cane, Popsicle, Gummy bear, Cotton candy
 Breakfast Time | Fried egg, Pancakes, Cereal, Bacon, Toast, Waffle, Orange juice, Bagel, Muffin, Teapot
 Fairy Tales | Castle, Dragon, Crown, Magic wand, Unicorn, Glass slipper, Knight, Frog prince, Beanstalk, Mermaid
-Pirate Ship | Pirate flag, Eye patch, Hook hand, Parrot, Treasure map, Cannon, Anchor, Sword, Peg leg, Spyglass
+Pirate Ship | Pirate flag, Eye patch, Hook hand, Parrot, Treasure map, Cannon, Anchor, Sword, Peg leg, Telescope
 Outer Space | Rocket, Alien, Astronaut, Moon, Saturn, Flying saucer, Star, Telescope, Satellite, Comet
 Dinosaur Days | T. rex, Triceratops, Long-neck dinosaur, Dinosaur egg, Volcano, Footprint, Pterodactyl, Fossil, Stegosaurus, Cave
 Game Day | Basketball hoop, Football, Baseball bat, Tennis racket, Bowling pin, Golf club, Soccer goal, Boxing glove, Trophy, Whistle
@@ -44,72 +45,72 @@ In the Jungle | Tiger, Monkey, Vine, Toucan, Gorilla, Waterfall, Snake, Tree fro
 Forest Friends | Owl, Fox, Deer, Squirrel, Raccoon, Bear, Hedgehog, Acorn, Skunk, Beaver
 Weather Report | Sun, Rain, Tornado, Snow, Lightning, Rainbow, Wind, Fog, Puddle, Umbrella
 In the Toy Box | Yo-yo, Teddy bear, Building blocks, Robot, Doll, Toy train, Spinning top, Kite, Puzzle piece, Jack-in-the-box
-At the Pond | Duck, Frog, Lily pad, Fish, Fishing rod, Rowboat, Dragonfly, Swan, Turtle, Cattail
+At the Pond | Duck, Frog, Lily pad, Fish, Fishing rod, Rowboat, Dragonfly, Swan, Turtle, Tadpole
 In the Living Room | Couch, TV, Remote control, Fireplace, Rug, Picture frame, Lamp, Fish tank, Rocking chair, Vase
 Monster Party | Vampire, Werewolf, Zombie, Mummy, One-eyed monster, Bigfoot, Frankenstein's monster, Ghost, Three-headed monster, Swamp monster
 `;
 
 const HARD = `
 What's My Job? | Dentist, Firefighter, Plumber, Judge, Chef, Magician, Astronaut, Mail carrier, Photographer, Beekeeper
-Famous Landmarks | Eiffel Tower, Statue of Liberty, Great Wall of China, Pyramids, Leaning Tower of Pisa, Big Ben, Golden Gate Bridge, Stonehenge, Mount Rushmore, Taj Mahal
-Dog Breeds | Poodle, Dachshund, Dalmatian, Pug, Chihuahua, Bulldog, Great Dane, Sheepdog, Greyhound, Corgi
-Winter Olympics | Bobsled, Figure skating, Curling, Ski jumping, Ice hockey, Snowboarding, Speed skating, Luge, Cross-country skiing, Gold medal
-Summer Olympics | Pole vault, Archery, Diving, Weightlifting, Hurdles, Javelin, Gymnastics, Rowing, Fencing, Relay race
+Famous Landmarks | Eiffel Tower, Statue of Liberty, Great Wall of China, Pyramids, Leaning Tower of Pisa, Big Ben, Golden Gate Bridge, White House, Mount Rushmore, Taj Mahal
+Dog Breeds | Poodle, Wiener dog, Dalmatian, Pug, Chihuahua, Bulldog, Golden retriever, German shepherd, Husky, Corgi
+Winter Olympics | Bobsled, Figure skating, Curling, Ski jumping, Ice hockey, Snowboarding, Speed skating, Downhill skiing, Gold medal, Olympic torch
+Summer Olympics | Pole vault, Archery, Diving, Weightlifting, Hurdles, Swimming, Gymnastics, Beach volleyball, Fencing, Relay race
 How Do You Feel? | Angry, Sleepy, Scared, Embarrassed, Surprised, Bored, In love, Confused, Proud, Sick
-At the Hospital | Stethoscope, Wheelchair, Cast, Bandage, X-ray, Crutches, Thermometer, Syringe, Ambulance, Operating table
-Nursery Rhymes | Humpty Dumpty, Three Blind Mice, Jack and Jill, Itsy Bitsy Spider, Baa Baa Black Sheep, Little Miss Muffet, Hey Diddle Diddle, Rock-a-bye Baby, London Bridge, Old MacDonald
+At the Hospital | Stethoscope, Wheelchair, Cast, Bandage, X-ray, Crutches, Thermometer, Getting a shot, Ambulance, Hospital bed
+Nursery Rhymes | Humpty Dumpty, Three Blind Mice, Jack and Jill, Itsy Bitsy Spider, Baa Baa Black Sheep, Little Miss Muffet, Twinkle Twinkle Little Star, Rock-a-bye Baby, London Bridge, Old MacDonald
 Chore Chart | Vacuuming, Washing dishes, Mowing the lawn, Folding laundry, Taking out the trash, Making the bed, Walking the dog, Raking leaves, Ironing, Mopping
 Bird Watching | Peacock, Pelican, Woodpecker, Hummingbird, Ostrich, Vulture, Toucan, Turkey, Eagle, Owl
-Places to Live | Igloo, Tree house, Houseboat, Castle, Log cabin, Tent, Lighthouse, Apartment building, RV, Cave
-At the Airport | Suitcase, Pilot, Control tower, Runway, Passport, Security scanner, Baggage carousel, Window seat, Neck pillow, Propeller
-Eat Around the World | Sushi, Spaghetti, Croissant, Burrito, Dumplings, Kebab, Pretzel, Fortune cookie, Baguette, Ramen
-On the Dance Floor | Ballet, Breakdancing, Tap dancing, The robot, Conga line, Limbo, Moonwalk, Square dancing, Hula, Disco ball
-Detective Work | Magnifying glass, Fingerprint, Footprint, Handcuffs, Trench coat, Security camera, Mask, Bloodhound, Getaway car, Safe
-Game Night | Chess, Dominoes, Dice, Jenga, Darts, Checkers, Pool table, Playing cards, Ping-pong, Foosball
-Wild West | Cowboy boot, Lasso, Cactus, Horseshoe, Sheriff's badge, Saloon doors, Stagecoach, Wanted poster, Tumbleweed, Rattlesnake
-Ancient Egypt | Pyramid, Sphinx, Mummy, Pharaoh, Camel, Nile River, Sarcophagus, Scarab beetle, Cleopatra, Desert oasis
-Medieval Times | Catapult, Drawbridge, Jousting, Suit of armor, Bow and arrow, Dungeon, Throne, Jester, Shield, Moat
+Places to Live | Igloo, Tree house, Houseboat, Castle, Log cabin, Tent, Lighthouse, Apartment building, Camper, Cave
+At the Airport | Suitcase, Pilot, Control tower, Runway, Passport, Metal detector, Baggage claim, Window seat, Neck pillow, Airplane
+Eat Around the World | Sushi, Spaghetti, Croissant, Burrito, Egg roll, Tacos, Pretzel, Fortune cookie, Pizza, Ramen noodles
+On the Dance Floor | Ballet, Breakdancing, Tap dancing, The robot, Chicken dance, Limbo, Moonwalk, Square dancing, Hula, Disco ball
+Detective Work | Magnifying glass, Fingerprint, Footprint, Handcuffs, Trench coat, Security camera, Mask, Police car, Bank robber, Jail
+Game Night | Chess, Dominoes, Dice, Jenga, Darts, Checkers, Pool table, Playing cards, Ping-pong, Monopoly
+Wild West | Cowboy boot, Lasso, Cactus, Horseshoe, Sheriff's badge, Saloon doors, Covered wagon, Wanted poster, Tumbleweed, Rattlesnake
+Ancient Egypt | Pyramid, Sphinx, Mummy, Pharaoh, Camel, Nile River, Tomb, Snake, Cleopatra, Desert
+Medieval Times | Catapult, Drawbridge, Jousting, Suit of armor, Bow and arrow, Dungeon, Throne, Jester, Shield, Castle
 Superpowers | Invisibility, Super strength, Flying, X-ray vision, Laser eyes, Freezing things, Stretchy arms, Super speed, Shape-shifting, Mind reading
-At the Office | Stapler, Paper clip, Printer, Swivel chair, Water cooler, Paper shredder, Sticky note, Filing cabinet, Briefcase, Coffee break
+At the Office | Stapler, Paper clip, Printer, Office chair, Water cooler, Paper shredder, Sticky note, Filing cabinet, Briefcase, Coffee break
 Hair Salon | Mohawk, Ponytail, Braids, Bald head, Afro, Pigtails, Bun, Mullet, Bowl cut, Beard
-Science Lab | Microscope, Test tube, Magnet, Atom, Explosion, Goggles, Bunsen burner, Skeleton, DNA, Battery
-Construction Site | Bulldozer, Crane, Hard hat, Cement mixer, Brick wall, Wrecking ball, Jackhammer, Scaffolding, Blueprint, Dump truck
-Shoe Store | High heel, Cowboy boot, Flip-flop, Ballet slipper, Ski boot, Roller skate, Clown shoe, Football cleat, Rain boot, Bunny slipper
+Science Lab | Microscope, Test tube, Magnet, Atom, Explosion, Goggles, Lab coat, Skeleton, DNA, Battery
+Construction Site | Bulldozer, Crane, Hard hat, Cement mixer, Brick wall, Wrecking ball, Jackhammer, Ladder, Toolbox, Dump truck
+Shoe Store | High heel, Cowboy boot, Flip-flop, Ballet slipper, Ski boot, Roller skate, Clown shoe, Soccer cleat, Rain boot, Bunny slipper
 Hats Off | Top hat, Sombrero, Baseball cap, Chef's hat, Crown, Beret, Graduation cap, Viking helmet, Wizard hat, Beanie
 Things in Pairs | Socks, Twins, Chopsticks, Dice, Earrings, Headphones, Scissors, Salt and pepper, Handcuffs, Skis
 Things That Are Sticky | Honey, Glue, Bubble gum, Tape, Spider web, Maple syrup, Lollipop, Bandage, Melted marshmallow, Caramel apple
-Things That Are Cold | Ice cube, Refrigerator, Polar bear, Snowman, Popsicle, Antarctica, Air conditioner, Frostbite, Iceberg, Penguin
-Things That Are Hot | Volcano, Sun, Campfire, Soup, Oven, Desert, Chili pepper, Hair dryer, Sauna, Heat wave
+Things That Are Cold | Ice cube, Refrigerator, Polar bear, Snowman, Popsicle, North Pole, Air conditioner, Ice cream, Iceberg, Penguin
+Things That Are Hot | Volcano, Sun, Campfire, Soup, Oven, Desert, Chili pepper, Hair dryer, Hot tub, Candle
 Things That Open | Door, Umbrella, Book, Present, Can of beans, Jar of pickles, Treasure chest, Curtains, Envelope, Flower
 Things That Are Loud | Fire alarm, Crying baby, Rooster, Drum kit, Thunder, Lawn mower, Snoring, Fireworks, Doorbell, Chainsaw
-Mythical Creatures | Minotaur, Phoenix, Kraken, Centaur, Medusa, Loch Ness Monster, Cyclops, Pegasus, Gnome, Genie
+Mythical Creatures | Unicorn, Dragon, Mermaid, Fairy, Bigfoot, Loch Ness Monster, Medusa, Genie, Giant, Troll
 Wet and Wild | Waterfall, Fire hydrant, Water slide, Fountain, Squirt gun, Leaky faucet, Tidal wave, Water balloon, Sprinkler, Car wash
 Circus Acts | Tightrope walker, Juggler, Human cannonball, Lion tamer, Trapeze artist, Fire breather, Strongman, Unicyclist, Stilt walker, Sword swallower
 At the Wedding | Bride, Groom, Wedding ring, Bouquet, Wedding cake, First dance, Best man, Flower girl, Veil, Honeymoon
-At the Movies | Popcorn, 3-D glasses, Movie ticket, Director's chair, Film camera, Red carpet, Long line, Projector, Stunt double, Crying at the end
+At the Movies | Popcorn, 3-D glasses, Movie ticket, Director's chair, Movie camera, Red carpet, Long line, Big screen, Candy, Crying at the end
 At the Gym | Treadmill, Push-up, Dumbbell, Yoga, Jump rope, Sit-up, Punching bag, Sweat, Handstand, Water bottle
 Countries of the World | Italy, Japan, Egypt, Australia, Mexico, Canada, France, Brazil, Ireland, India
-Road Trip | Flat tire, Traffic jam, Gas station, Motel, Car seat, Toll booth, Seat belt, Road map, Speeding ticket, Car sickness
+Road Trip | Flat tire, Traffic jam, Gas station, Hotel, Car seat, Toll booth, Seat belt, Road map, Speeding ticket, Car sickness
 Ouch! | Bee sting, Black eye, Sunburn, Broken arm, Paper cut, Splinter, Stubbed toe, Toothache, Bump on the head, Brain freeze
-Old-Fashioned Things | Typewriter, Record player, Pay phone, Quill pen, Horse and buggy, Candlestick, Cassette tape, Butter churn, Monocle, Floppy disk
+Old-Fashioned Things | Typewriter, Record player, Pay phone, Feather pen, Horse and buggy, Candlestick, Cassette tape, Oil lamp, Top hat, Floppy disk
 Inside the Body | Brain, Heart, Skull, Stomach, Ribs, Lungs, Tongue, Muscle, Spine, Intestines
 Storybook Characters | Cinderella, Three Little Pigs, Pinocchio, Rapunzel, Little Red Riding Hood, Peter Pan, Goldilocks, Robin Hood, Gingerbread Man, Snow White
-Big Family Dinner | Turkey leg, Gravy boat, Mashed potatoes, Pumpkin pie, Kids' table, Cornucopia, Wishbone, Food coma, Dirty dishes, Setting the table
+Big Family Dinner | Turkey leg, Gravy, Mashed potatoes, Pumpkin pie, Kids' table, Stuffing, Dinner rolls, Nap on the couch, Dirty dishes, Setting the table
 `;
 
 const IMPOSSIBLE = `
-Figures of Speech | Raining cats and dogs, Piece of cake, Break a leg, Cold feet, Butterflies in your stomach, When pigs fly, Spill the beans, Couch potato, Let the cat out of the bag, Under the weather
-As the Saying Goes | Bull in a china shop, Elephant in the room, Barking up the wrong tree, Crying over spilled milk, The early bird gets the worm, Fish out of water, Skeletons in the closet, Cat got your tongue, Head in the clouds, Hold your horses
-Big Feelings | Jealousy, Nostalgia, Guilt, Hope, Loneliness, Patience, Regret, Curiosity, Relief, Gratitude
-Big Ideas | Freedom, Justice, Peace, Time, Luck, Truth, Infinity, Destiny, Wisdom, Democracy
-Moments in History | Moon landing, Sinking of the Titanic, Building the pyramids, Boston Tea Party, Discovery of fire, Fall of the Berlin Wall, Invention of the wheel, Signing the Declaration of Independence, First airplane flight, Gold rush
-Famous Art | Mona Lisa, The Scream, The Starry Night, The Last Supper, American Gothic, Girl with a Pearl Earring, The Birth of Venus, Water Lilies, The Thinker, The Great Wave
-Famous People | Albert Einstein, Abraham Lincoln, Cleopatra, William Shakespeare, George Washington, Elvis Presley, Charlie Chaplin, Vincent van Gogh, Napoleon, Amelia Earhart
+Figures of Speech | Raining cats and dogs, Piece of cake, Break a leg, Sick as a dog, Butterflies in your stomach, When pigs fly, Spill the beans, Couch potato, Let the cat out of the bag, Time flies
+As the Saying Goes | Bull in a china shop, Elephant in the room, Barking up the wrong tree, Crying over spilled milk, The early bird gets the worm, Fish out of water, Ants in your pants, Cat got your tongue, Head in the clouds, Hold your horses
+Big Feelings | Jealousy, Excitement, Guilt, Hope, Loneliness, Patience, Worry, Curiosity, Relief, Love
+Big Ideas | Freedom, Justice, Peace, Time, Luck, Truth, Forever, Family, Friendship, Voting
+Moments in History | Moon landing, Sinking of the Titanic, Building the pyramids, Boston Tea Party, Discovery of fire, Ben Franklin's kite, Invention of the wheel, Declaration of Independence, First airplane flight, The first Thanksgiving
+Famous Paintings | Mona Lisa, The Scream, Lily Pads, Starry Night, Sunflowers, The Last Supper, Dogs Playing Poker, Soup Cans, Girl with a Pearl Earring, Farmer couple with a pitchfork
+Famous People | Albert Einstein, Abraham Lincoln, Cleopatra, William Shakespeare, George Washington, Elvis Presley, Michael Jackson, Taylor Swift, Benjamin Franklin, Walt Disney
 U.S. States | Texas, Florida, Hawaii, Alaska, California, New York, Idaho, Kansas, Louisiana, Colorado
-Cities of the World | Paris, London, Venice, Sydney, Rome, New York, Las Vegas, Rio de Janeiro, Tokyo, Cairo
-Types of Pasta | Spaghetti, Macaroni, Bow ties, Ravioli, Lasagna, Penne, Fusilli, Tortellini, Gnocchi, Angel hair
-Say Cheese | Swiss, Cheddar, Mozzarella, Blue cheese, Parmesan, Brie, String cheese, Cottage cheese, Feta, Nacho cheese
-At the Bakery | Baguette, Bagel, Pita, Croissant, Sourdough, Breadstick, Banana bread, Hot dog bun, Garlic bread, Tortilla
+Famous Cities | Paris, London, Venice, Rome, New York, Las Vegas, Los Angeles, Tokyo, San Francisco, Washington D.C.
+Italian Restaurant | Spaghetti, Meatballs, Pizza, Ravioli, Lasagna, Garlic bread, Bow-tie pasta, Breadsticks, Salad, Parmesan cheese
+Say Cheese | Swiss cheese, Cheddar, Mozzarella stick, String cheese, Cottage cheese, Nacho cheese, Cream cheese, Grilled cheese, Cheese puffs, Mac and cheese
+Kinds of Bread | Baguette, Bagel, Croissant, Breadstick, Banana bread, Hot dog bun, Dinner roll, Tortilla, Cinnamon roll, Sliced bread
 Things You Can't See | Wind, Gravity, Sound, Germs, Wi-Fi, A smell, Electricity, Oxygen, Heat, A secret
 What's That Smell? | Fresh bread, Stinky feet, Skunk spray, Cut grass, Gasoline, Rotten eggs, New car, Bad breath, Movie popcorn, Wet dog
 Times of the Day | Sunrise, Breakfast, Rush hour, Recess, Lunchtime, Nap time, Snack time, Sunset, Bedtime, Midnight
@@ -117,27 +118,27 @@ Holidays | Valentine's Day, Groundhog Day, Thanksgiving, New Year's Eve, Fourth 
 Life's Big Moments | First steps, Graduation, Getting a driver's license, First day of school, Losing a tooth, Retirement, Learning to ride a bike, Getting married, Buying a house, Turning one hundred
 Fears | Heights, The dark, Public speaking, Small spaces, Spiders, Clowns, Germs, Flying, Getting lost, Being late
 Strange Dreams | Falling, Flying, Teeth falling out, Being chased, Forgetting your pants, Talking animals, Running in slow motion, Late for a test, Breathing underwater, Meeting yourself
-Weird Science | Evolution, Photosynthesis, Global warming, Magnetism, The Big Bang, Cloning, Gravity, Solar eclipse, Time travel, Food chain
+Science Class | Gravity, Magnets, Solar eclipse, Dinosaurs going extinct, Food chain, Water cycle, Global warming, Electricity, Earthquake, Evolution
 What Are They Like? | Lazy, Brave, Shy, Clumsy, Bossy, Generous, Stubborn, Messy, Grumpy, Nosy
-Superstitions | Black cat, Broken mirror, Walking under a ladder, Four-leaf clover, Friday the thirteenth, Crossed fingers, Wishing on a star, Lucky penny, Spilled salt, Knock on wood
-Classic Books | Moby-Dick, Alice in Wonderland, Romeo and Juliet, Frankenstein, Treasure Island, Dracula, The Jungle Book, Gulliver's Travels, The Wizard of Oz, Charlotte's Web
-Movie Genres | Horror, Romance, Western, Comedy, Science fiction, Musical, Documentary, Action, Mystery, Superhero
-Music Genres | Country, Heavy metal, Jazz, Hip-hop, Opera, Classical, Disco, Reggae, Rock and roll, Lullaby
+Superstitions | Black cat, Broken mirror, Walking under a ladder, Four-leaf clover, Friday the thirteenth, Crossed fingers, Wishing on a star, Lucky penny, Lucky horseshoe, Knock on wood
+Famous Books | Harry Potter, The Cat in the Hat, Alice in Wonderland, Charlotte's Web, The Wizard of Oz, Frankenstein, Romeo and Juliet, The Very Hungry Caterpillar, Where the Wild Things Are, The Jungle Book
+Kinds of Movies | Scary movie, Love story, Western, Comedy, Science fiction, Musical, Cartoon, Action, Mystery, Superhero
+Kinds of Music | Country, Heavy metal, Jazz, Hip-hop, Opera, Classical, Disco, Marching band, Rock and roll, Lullaby
 Life Online | Going viral, Video call, Password, Online shopping, Spam email, Selfie, Low battery, Virtual reality, Robot vacuum, Too much screen time
 Good Manners | Saying please, Sharing, Holding the door, Waiting your turn, Chewing with your mouth closed, Covering a sneeze, Apologizing, Writing a thank-you note, Shaking hands, Whispering
 Oh No! | Flat tire, Burnt toast, Clogged toilet, Locked out, Spilled coffee, Dropped phone, Missed the bus, Power outage, Lost luggage, Shrunken sweater
-Precious Things | Diamond, Gold bar, Pearl, Silver spoon, Ruby ring, Family heirloom, Free time, True friendship, Good health, Last slice of pizza
-The Cat Family | Lion, Tiger, Leopard, Cheetah, Black panther, Lynx, House cat, Cougar, Saber-toothed tiger, Hairless cat
+Precious Things | Diamond, Gold bar, Pearl necklace, Silver spoon, Wedding ring, Family photo, Free time, A best friend, Good health, Last slice of pizza
+The Cat Family | Lion, Tiger, Leopard, Cheetah, Black panther, House cat, Kitten, Mountain lion, Saber-toothed tiger, Hairless cat
 Every Kind of Ball | Basketball, Baseball, Golf ball, Tennis ball, Bowling ball, Beach ball, Football, Meatball, Crystal ball, Snowball
 Something to Drink | Milk, Water, Lemonade, Coffee, Tea, Hot chocolate, Orange juice, Root beer, Smoothie, Tomato juice
-Soup of the Day | Chicken noodle, Tomato, Clam chowder, Mushroom, French onion, Pumpkin, Split pea, Corn chowder, Egg drop, Minestrone
-Name That Tree | Palm, Pine, Oak, Willow, Cherry blossom, Apple, Maple, Bonsai, Baobab, Redwood
-Flower Shop | Rose, Tulip, Sunflower, Daisy, Dandelion, Lily, Daffodil, Orchid, Lavender, Venus flytrap
-Boats and Ships | Canoe, Kayak, Sailboat, Cruise ship, Tugboat, Submarine, Pirate ship, Gondola, Ferry, Raft
+Ice Cream Flavors | Vanilla, Chocolate, Strawberry, Mint chocolate chip, Cookies and cream, Cookie dough, Rocky road, Rainbow sherbet, Cotton candy, Banana split
+Name That Tree | Palm tree, Pine tree, Oak tree, Weeping willow, Cherry tree, Apple tree, Maple tree, Orange tree, Christmas tree, Family tree
+Flower Shop | Rose, Tulip, Sunflower, Daisy, Dandelion, Lily, Daffodil, Venus flytrap, Bouquet, Cactus
+Boats and Ships | Canoe, Kayak, Sailboat, Cruise ship, Tugboat, Submarine, Pirate ship, Speedboat, Rowboat, Raft
 What's That Sound? | Burp, Squeak, Splash, Hiccup, Boom, Buzz, Crunch, Sizzle, Creak, Drip
-Unusual Jobs | Lawyer, Accountant, Ghostwriter, Weather forecaster, Spy, Mime, Archaeologist, Life coach, Food critic, Tooth fairy
-Family Reunion | Grandma, Uncle, Twin sister, Stepbrother, Second cousin, Mother-in-law, Great-grandfather, Only child, Nephew, Godmother
-The Solar System | Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto, Asteroid belt
+Tricky Jobs | Lawyer, Teacher, President, Weather reporter, Spy, Mime, Babysitter, Librarian, Movie star, Tooth fairy
+Family Reunion | Grandma, Uncle, Twin sister, Stepbrother, Cousin, Mother-in-law, Great-grandfather, Only child, Nephew, Godmother
+The Solar System | The Sun, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto
 Opposites | Hot and cold, Day and night, Big and small, Fast and slow, Happy and sad, Old and young, Up and down, Full and empty, Loud and quiet, Wet and dry
 World Records | Tallest person, Longest fingernails, Biggest pumpkin, Fastest runner, Loudest burp, Oldest person, Strongest person, Most tattoos, Longest beard, Largest pizza
 Bad Ideas | Touching a hot stove, Texting while walking, Running with scissors, Petting a shark, Eating yellow snow, Forgetting your parachute, Waking a bear, Cutting your own hair, Licking a frozen pole, Shaking a soda can

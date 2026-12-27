@@ -101,27 +101,31 @@ async function fullGame() {
   step('gamemaster refreshed mid-round, kept the same card, and every phone was back for the bell');
 
   await press(dad, 'Start guessing'); await on('guess', dad, mia, leo); await shot(dad, '11-guess-mine');
-  for (const i of [0, 2, 5, 5]) await dad.locator('.picks button').nth(i).click(); // the second 5 takes it back
-  await mia.waitForFunction(() => document.querySelectorAll('.blanks .got').length === 2);
-  assert.equal(await mia.locator('.picks').count(), 0);
+  assert.equal(await dad.locator('.items li').count(), 10);
+  assert.equal(await mia.locator('.items li').count(), 0, 'guessers must not see the answers');
+  for (let i = 0; i < 3; i++) await press(dad, 'Give Dad a point');
+  await press(dad, 'Take a point from Dad');
+  await mia.waitForFunction(() => document.querySelector('.tally b').textContent === '2');
   await shot(mia, '12-guess-other');
-  await press(dad, 'Next: Mia'); await mia.locator('.picks').waitFor();
-  for (const i of [1, 3, 4, 7]) await mia.locator('.picks button').nth(i).click();
-  await dad.waitForFunction(() => document.querySelectorAll('.blanks .got').length === 4);
+  await press(dad, 'Next: Mia'); await mia.locator('.items li').first().waitFor(); await shot(mia, '12b-guess-drawer');
+  for (let i = 0; i < 6; i++) await press(dad, 'Give Mia a point');
+  await mia.locator('.mypts', { hasText: '6 points' }).waitFor();
+  assert.equal(await dad.locator('.items li').count(), 0);
+  assert.equal(await mia.getByRole('button', { name: /Give|Take/ }).count(), 0);
   await shot(dad, '13-guess-host');
-  step('the drawer ticks answers; everyone else sees only what has been guessed');
+  step('the gamemaster adds points on each turn; only the drawer sees the list');
 
   await press(dad, 'Next: Leo'); await press(dad, 'See the scores'); await on('score', dad, mia, leo);
-  await press(dad, 'Give Mia a point'); await press(dad, 'Give Mia a point'); await press(dad, 'Take a point from Dad');
-  await mia.waitForFunction(() => document.querySelector('.mine b').textContent === '6');
+  await press(dad, 'Give Mia a point'); await press(dad, 'Take a point from Dad');
+  await mia.waitForFunction(() => document.querySelector('.mine b').textContent === '7');
   assert.equal(await mia.getByRole('button', { name: /Give|Take/ }).count(), 0);
   await shot(dad, '14-score-host'); await shot(mia, '15-score-guest');
-  step('plus and minus work, and only for the gamemaster');
+  step('points can be fixed on the scores screen, only by the gamemaster');
 
   await press(dad, 'Finish the game'); await on('final', dad, mia, leo);
   await mia.getByText('Mia wins!').waitFor(); await shot(mia, '16-final'); await shot(dad, '17-final-host');
   await press(dad, 'Play again'); await on('lobby', dad, mia, leo);
-  await mia.getByText('Mia 0 points').waitFor();
+  await mia.locator('.mypts', { hasText: '0 points' }).waitFor();
   step('winner announced, and playing again resets the points');
 }
 
@@ -135,12 +139,13 @@ async function mishaps() {
   step('someone arriving mid-round waits for the next card');
 
   await press(mum, "Everyone's finished"); await press(mum, 'Start guessing');
-  await press(mum, 'Next: Ana'); await ana.locator('.picks').waitFor();
+  await press(mum, 'Next: Ana'); await ana.locator('.items li').first().waitFor();
   await ana.goto('about:blank');
   await mum.getByText('dropped out').waitFor({ timeout: 25000 }); await shot(mum, '21-standing-in');
-  await mum.locator('.picks button').first().click();
-  await ana.goto(site.url); await ana.locator('.picks [aria-pressed=true]').waitFor();
-  assert.equal(await mum.locator('.picks').count(), 0);
+  assert.equal(await mum.locator('.items li').count(), 10);
+  await press(mum, 'Give Ana a point');
+  await ana.goto(site.url); await ana.getByText('Ana 1 point').waitFor();
+  assert.equal(await mum.locator('.items li').count(), 0);
   step('a dropped phone rejoins by itself, and the gamemaster covers for it meanwhile');
 
   await press(mum, 'Next: Ben'); await press(mum, 'See the scores'); await on('score', mum, nana);

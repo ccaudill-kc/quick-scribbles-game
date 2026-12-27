@@ -8,8 +8,7 @@ export const cleanName = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slic
 const newPlayer = (id, name) => ({
   id, name, online: true,
   base: 0,        // points from finished rounds
-  ticks: [],      // items guessed this round (indexes into the card)
-  adj: 0,         // gamemaster's plus/minus this round
+  gained: 0,      // points the gamemaster has given this round
   card: null,     // card id for this round
 });
 
@@ -27,8 +26,7 @@ export function createGame({ code, hostId, hostName }) {
 }
 
 const find = (g, id) => g.players.find((p) => p.id === id);
-export const gained = (p) => p.ticks.length + p.adj;
-export const total = (p) => p.base + gained(p);
+export const total = (p) => p.base + p.gained;
 
 /** Seat a player, or return them to the seat they had. Returns { ok } or { error }. */
 export function join(g, id, rawName) {
@@ -95,7 +93,7 @@ export function deal(g, now, rng = Math.random) {
   }
   for (const p of g.players) {
     p.base = total(p);
-    p.ticks = []; p.adj = 0; p.card = null;
+    p.gained = 0; p.card = null;
   }
   seated.forEach((p, i) => { p.card = pool[i].id; g.used.push(pool[i].id); });
 
@@ -136,28 +134,19 @@ export function previousTurn(g) {
 // The gamemaster stands in for a player whose phone has dropped out.
 const holdsAnswers = (g, drawer, id) => id === drawer.id || (id === g.hostId && !drawer.online);
 
-/** The player whose drawing is up marks an item as guessed (or takes it back). */
-export function tick(g, byId, index, on) {
-  if (g.phase !== 'guess') return;
-  const drawer = find(g, g.order[g.turn]);
-  if (!drawer || !holdsAnswers(g, drawer, byId)) return;
-  if (!Number.isInteger(index) || index < 0 || index > 9) return;
-  drawer.ticks = drawer.ticks.filter((i) => i !== index);
-  if (on) drawer.ticks.push(index);
-}
-
+/** The drawer says how many were guessed; the gamemaster adds the points. */
 export function adjust(g, id, by) {
   const p = find(g, id);
-  if (g.phase !== 'score' || !p) return;
+  if (!['guess', 'score'].includes(g.phase) || !p) return;
   if (total(p) + by < 0) return; // nobody goes below zero
-  p.adj += by;
+  p.gained += by;
 }
 
 export function finish(g) { if (g.phase === 'score') g.phase = 'final'; }
 export function backToScores(g) { if (g.phase === 'final') g.phase = 'score'; }
 export function playAgain(g) {
   if (g.phase !== 'final') return;
-  for (const p of g.players) Object.assign(p, { base: 0, ticks: [], adj: 0, card: null });
+  for (const p of g.players) Object.assign(p, { base: 0, gained: 0, card: null });
   g.round = 0; g.order = []; g.turn = 0;
   g.phase = 'lobby';
 }
@@ -176,7 +165,7 @@ export function viewFor(g, id, now) {
     msLeft: g.phase === 'ready' || g.phase === 'draw' ? Math.max(0, g.endsAt - now) : 0,
     players: g.players.map((p) => ({
       id: p.id, name: p.name, online: p.online, host: p.id === g.hostId,
-      total: total(p), gained: gained(p), guessed: p.ticks.length, played: !!p.card,
+      total: total(p), gained: p.gained,
     })),
     card: null, spot: null,
   };
@@ -188,8 +177,7 @@ export function viewFor(g, id, now) {
     view.spot = {
       id: drawer.id, name: drawer.name, online: drawer.online, category, tier,
       answers: mine ? items : null,
-      ticks: [...drawer.ticks],
-      guessed: drawer.ticks.map((i) => items[i]),
+      total: total(drawer), gained: drawer.gained,
       turn: g.turn, turns: g.order.length,
       next: find(g, g.order[g.turn + 1])?.name ?? null,
     };

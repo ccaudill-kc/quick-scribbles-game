@@ -18,7 +18,8 @@
 
 - [x] Easy, Hard and Impossible decks, 45 cards each, ten items per card, plus a Mix option
 - [x] Every player gets a different card; no repeats until a deck runs out
-- [x] A point for each drawing guessed; the gamemaster has the final say
+- [x] Everything on the cards is something the family should know, ages 12 and over
+- [x] Points on trust: players say how many were guessed and the gamemaster adds them
 - [x] Cards stay secret: a phone only receives what its player may see
 
 ## Phase 2: Parties
@@ -33,20 +34,21 @@
 
 - [x] Yellow carnival booth, striped awning, lit sign, ticket-stub players
 - [x] Strongman-tower timer: the puck climbs for 60 seconds and rings the bell
-- [x] Plus and minus for every player, on the gamemaster's phone only
+- [x] Plus and minus on each player's turn and on the scores screen, on the gamemaster's phone only
 - [x] Sound, vibration and a mute button
 - [x] Fits small phones, tablets and sideways screens
 
 ## Phase 4: Testing
 
 - [x] Card format and rules tests
+- [x] All 135 cards measured on seven screen sizes: every word visible and none cut off
 - [x] Full games across separate browsers: joining, a mid-round refresh, a dropped phone, a late arrival, scoring
 
 ## Phase 5: Launch
 
 Do these in order. Each one blocks the next. Steps are in the [README](../README.md#put-it-online).
 
-- [ ] Merge the finished branch into `main`
+- [x] Merge the finished branch into `main`
 - [ ] Make the repository public (**required on GitHub's free plan**)
 - [ ] Turn on GitHub Pages from `main`
 - [ ] Open the address and save it to each phone's home screen

@@ -15,6 +15,7 @@
   --sign: Ranchers, 'Arial Narrow', sans-serif;
   --text: Signika, 'Trebuchet MS', sans-serif;
   --edge: 3px solid var(--ink);
+  --awning: 46px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -37,9 +38,9 @@ h1, h2, .btn, .turn { word-spacing: .14em; }
 
 /* ---------- the booth ---------- */
 .awning {
-  flex: none; height: calc(46px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top);
+  flex: none; height: calc(var(--awning) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top);
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='46'%3E%3Cpath d='M0 0h40v26a20 17 0 0 1-40 0z' fill='%233a1520' transform='translate(0 4)'/%3E%3Cpath d='M40 0h40v26a20 17 0 0 1-40 0z' fill='%233a1520' transform='translate(0 4)'/%3E%3Cpath d='M0 0h40v25a20 17 0 0 1-40 0z' fill='%23d3281f'/%3E%3Cpath d='M40 0h40v25a20 17 0 0 1-40 0z' fill='%23fffaf0'/%3E%3C/svg%3E") 50% 100% / 80px 46px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='46'%3E%3Cpath d='M0 0h40v26a20 17 0 0 1-40 0z' fill='%233a1520' transform='translate(0 4)'/%3E%3Cpath d='M40 0h40v26a20 17 0 0 1-40 0z' fill='%233a1520' transform='translate(0 4)'/%3E%3Cpath d='M0 0h40v25a20 17 0 0 1-40 0z' fill='%23d3281f'/%3E%3Cpath d='M40 0h40v25a20 17 0 0 1-40 0z' fill='%23fffaf0'/%3E%3C/svg%3E") 50% 100% / auto var(--awning) repeat-x,
     linear-gradient(var(--red), var(--red)) top / 100% env(safe-area-inset-top) no-repeat;
 }
 #bar {
@@ -47,7 +48,8 @@ h1, h2, .btn, .turn { word-spacing: .14em; }
   width: 100%; max-width: 34rem; margin: 0 auto; padding: .35rem 1rem 0;
 }
 .chip { font: 1.35rem/1 var(--sign); letter-spacing: .08em; }
-.mypts { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mypts { flex: 1; min-width: 0; display: flex; justify-content: center; gap: .3em; white-space: nowrap; }
+.mypts b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .icon, .exit { min-height: 44px; min-width: 44px; background: none; border: 0; border-radius: 10px; }
 .icon svg { width: 26px; height: 26px; display: block; margin: auto; }
 .exit { text-decoration: underline; text-underline-offset: 3px; padding: 0 .25rem; }
@@ -59,7 +61,7 @@ h1, h2, .btn, .turn { word-spacing: .14em; }
   width: 100%; max-width: 34rem; margin: 0 auto;
   padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
 }
-.title { font: 400 2.6rem/1 var(--sign); text-align: center; text-wrap: balance; }
+.title { overflow-wrap: anywhere; font: 400 2.6rem/1 var(--sign); text-align: center; text-wrap: balance; }
 .lead { text-align: center; text-wrap: balance; max-width: 34ch; margin-inline: auto; }
 h2 { font: 400 1.6rem/1 var(--sign); }
 .stack { display: grid; gap: .9rem; }
@@ -189,15 +191,21 @@ form.paper { display: grid; gap: 1rem; }
 .tier.hard { background: #ff9d3c; }
 .tier.impossible { background: var(--red); color: var(--paper); }
 .items li { display: flex; align-items: center; min-height: 40px; padding: .1rem .9rem; font-size: 1.25rem; font-weight: 600; line-height: 1.1; }
+/* numbered, so a list is quick to scan and easy to count from */
+.items { counter-reset: n; }
+.items li::before { counter-increment: n; content: counter(n); flex: none; width: 1.7em; color: var(--red); font: 400 1.05em/1 var(--sign); }
 .items li + li { border-top: 2px solid #ecdcc0; }
 .rule { background: var(--red); color: var(--paper); text-align: center; font-weight: 600; padding: .35rem .5rem; line-height: 1.15; }
 .hint { padding: .6rem .9rem; border-bottom: 2px solid #ecdcc0; }
 
 /* ---------- drawing: strongman tower ---------- */
-.s-draw { height: calc(100vh - 98px); height: calc(100dvh - 98px - env(safe-area-inset-top)); padding-block: .6rem .5rem; gap: .3rem; }
+/* The card fills exactly what the phone has left, so nothing needs scrolling. */
+[data-screen=draw] { height: 100vh; height: 100dvh; }
+[data-screen=draw] #app { min-height: 0; }
+.s-draw { min-height: 0; padding-block: .6rem .5rem; gap: .3rem; }
 .booth { flex: 1; min-height: 0; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: .7rem; }
-.booth .items { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(min-content, 1fr); }
-.booth .items li { min-height: 0; }
+.booth .items { flex: 1; display: grid; grid-auto-rows: auto; align-content: stretch; }
+.booth .items li { min-height: 0; padding-block: 0; }
 .booth .title { padding: 1rem 1rem 0; } .booth .lead { padding: 1rem; }
 .tower { display: flex; flex-direction: column; align-items: center; min-height: 0; }
 .tower .bell { width: 58px; flex: none; position: relative; z-index: 1; margin-bottom: -4px; }
@@ -228,19 +236,12 @@ form.paper { display: grid; gap: 1rem; }
 
 /* ---------- guessing ---------- */
 .s-guess { gap: .8rem; }
-.turn { text-align: center; font: 400 1.9rem/1 var(--sign); text-wrap: balance; }
-.picks li { padding: 0; }
-.picks button { width: 100%; min-height: 46px; display: flex; align-items: center; gap: .7rem; padding: .2rem .9rem; background: none; border: 0; text-align: left; font-weight: 600; }
-.picks button:focus-visible { outline-offset: -4px; }
-.picks button::before { content: ''; flex: none; width: 28px; height: 28px; border: var(--edge); border-radius: 6px; background: #fff; }
-.picks [aria-pressed=true] { background: var(--teal); color: var(--paper); }
-.picks [aria-pressed=true]::before { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 13 5 5L20 6' fill='none' stroke='%23006d6b' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 92% no-repeat; }
-.blanks { display: grid; grid-template-columns: 1fr 1fr; }
-.blanks li { min-height: 50px; font-size: 1.1rem; }
-.blanks li:nth-child(2) { border-top: 0; }
-.blanks li:nth-child(even) { border-left: 2px solid #ecdcc0; }
-.blanks li:not(.got)::after { content: ''; flex: 1; height: 3px; border-radius: 2px; margin-top: 1.1em; background: #d8c4a2; }
-.blanks .got { background: var(--teal); color: var(--paper); }
+.turn { overflow-wrap: anywhere; text-align: center; font: 400 1.9rem/1 var(--sign); text-wrap: balance; }
+.mystery header { min-height: 150px; text-align: center; flex-direction: column; justify-content: center; }
+.mystery header h1 { flex: none; font-size: 2.7rem; }
+.mystery .hint { text-align: center; font-weight: 600; border: 0; }
+.award { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
+.award > b { min-width: 0; overflow-wrap: anywhere; font: 400 1.6rem/1 var(--sign); word-spacing: .14em; }
 .dock { position: sticky; bottom: 0; margin: 0 -1rem calc(-1.5rem - env(safe-area-inset-bottom)); padding: .6rem 1rem calc(.8rem + env(safe-area-inset-bottom)); background: var(--booth); border-top: var(--edge); margin-top: auto; }
 .tally { text-align: center; font-size: 1.2rem; }
 .tally b { font: 400 2.2rem/1 var(--sign); }
@@ -258,17 +259,54 @@ dialog p { margin: .6rem 0 1.2rem; }
 .enter > .countdown, .enter > .admit, .s-draw.enter .card { animation: deal .35s cubic-bezier(.2, 1.3, .5, 1) both; }
 @keyframes deal { from { transform: translateY(24px) rotate(-3deg); opacity: 0; } }
 
-/* Small phones: everything on the drawing screen must fit without scrolling. */
-@media (max-height: 640px) {
-  .booth .items li { font-size: 1.1rem; }
-  .card header { padding-block: .4rem; } .card header h1 { font-size: 1.5rem; }
+/* On your turn, two columns keep all ten in view above the buttons. */
+@media (max-height: 850px) {
+  .s-guess .items { display: grid; grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; }
+  .s-guess .items li { font-size: 1.1rem; min-height: 44px; }
+  .s-guess .items li:nth-child(6) { border-top: 0; }
+  .s-guess .items li:nth-child(n + 6) { border-left: 2px solid #ecdcc0; }
+}
+/* Shorter phones: give the space to the words. */
+@media (max-height: 700px) {
+  :root { --awning: 28px; }
+  #bar { padding-top: 0; }
+  .items li { padding-inline: .7rem; }
+  .items li::before { width: 1.45em; }
+  .booth .items li { font-size: 1.15rem; line-height: 1.05; }
+  .booth { grid-template-columns: 64px minmax(0, 1fr); gap: .5rem; }
+  .track { --puck: 58px; }
+  .card header { padding: .4rem .7rem; } .card header h1 { font-size: 1.5rem; }
+  .rule { padding-block: .2rem; font-size: 1rem; }
+  .s-draw { padding: .3rem .7rem; gap: 0; }
+  .s-guess { gap: .6rem; padding-top: .5rem; }
+  .turn { font-size: 1.6rem; }
+  .hint { padding: .35rem .7rem; font-size: 1rem; line-height: 1.2; }
+  .mystery header { min-height: 110px; }
+  .s-guess .items li { min-height: 38px; }
+  .dock { padding-top: .4rem; } .award { margin-bottom: .3rem; }
+}
+@media (max-height: 600px) {
+  .s-guess { gap: .4rem; padding-top: .2rem; }
+  .s-guess .turn { font-size: 1.35rem; }
+  .s-guess .items li { min-height: 32px; font-size: 1.05rem; line-height: 1.12; padding-block: .15rem; }
+  .s-guess .card header { padding-block: .25rem; }
+  .dock { padding-block: .3rem .2rem; } .dock .btn { min-height: 44px; padding-block: .3rem; font-size: 1.25rem; }
+}
+@media (max-height: 520px) {
+  .booth { flex: 1 0 100%; }
+  .booth .items li { font-size: 1.05rem; }
 }
 @media (max-width: 350px) {
+  .mypts b { display: none; }
+  .booth { grid-template-columns: 54px minmax(0, 1fr); }
+  .track { --puck: 50px; width: 32px; } .tower .bell { width: 48px; } .puck { font-size: 1.7rem; }
+  .tier { font-size: .95rem; padding-inline: .35rem; }
+  .rule { font-size: .95rem; padding-inline: 0; }
   .decks { grid-template-columns: 1fr 1fr; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .s-draw { max-width: 60rem; }
-  .booth .items { grid-template: repeat(5, 1fr) / 1fr 1fr; grid-auto-flow: column; }
+  .booth .items { grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; }
   .booth .items li:nth-child(6) { border-top: 0; }
   .track { --puck: 54px; }
 }
