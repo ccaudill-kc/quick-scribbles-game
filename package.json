@@ -1,0 +1,15 @@
+{
+  "name": "quick-scribbles",
+  "private": true,
+  "type": "module",
+  "description": "A 60-second drawing party game for the family. The site itself has no build step; this file is only for local testing.",
+  "scripts": {
+    "test": "node --test tests/unit.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "start": "node tests/serve.mjs"
+  },
+  "devDependencies": {
+    "peer": "1.0.2",
+    "playwright": "^1.50.0"
+  }
+}

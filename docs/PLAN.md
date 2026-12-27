@@ -1,0 +1,79 @@
+# Quick Scribbles: project plan
+
+**Goal:** a family drawing game that runs free on GitHub Pages, with nothing to install and no accounts.
+
+**Critical path:** merge to `main` → make the repository public → turn on Pages → test on real phones → game night.
+
+| Phase | What it delivers | Owner | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| 1. Rules and decks | Game logic, 135 cards | Claude | – | Done |
+| 2. Parties | Access codes, joining, reconnecting | Claude | 1 | Done |
+| 3. Screens | Carnival design, timer, points | Claude | 1, 2 | Done |
+| 4. Testing | Automated full games | Claude | 1–3 | Done |
+| 5. Launch | Live web address | You | 4 | **Next** |
+| 6. Real-phone check | Proof it works in your house | You | 5 | Waiting on 5 |
+| 7. After game night | Changes based on how it played | Both | 6 | Ideas below |
+
+## Phase 1: Rules and decks
+
+- [x] Easy, Hard and Impossible decks, 45 cards each, ten items per card, plus a Mix option
+- [x] Every player gets a different card; no repeats until a deck runs out
+- [x] A point for each drawing guessed; the gamemaster has the final say
+- [x] Cards stay secret: a phone only receives what its player may see
+
+## Phase 2: Parties
+
+- [x] 4-letter access code and invite link, for up to 12 players
+- [x] Players rejoin by themselves after a refresh or dropped connection
+- [x] The gamemaster can refresh without losing the game
+- [x] Late arrivals join the next round
+- [x] If a player's phone dies on their turn, the gamemaster gets their answer list
+
+## Phase 3: Screens
+
+- [x] Yellow carnival booth, striped awning, lit sign, ticket-stub players
+- [x] Strongman-tower timer: the puck climbs for 60 seconds and rings the bell
+- [x] Plus and minus for every player, on the gamemaster's phone only
+- [x] Sound, vibration and a mute button
+- [x] Fits small phones, tablets and sideways screens
+
+## Phase 4: Testing
+
+- [x] Card format and rules tests
+- [x] Full games across separate browsers: joining, a mid-round refresh, a dropped phone, a late arrival, scoring
+
+## Phase 5: Launch
+
+Do these in order. Each one blocks the next. Steps are in the [README](../README.md#put-it-online).
+
+- [ ] Merge the finished branch into `main`
+- [ ] Make the repository public (**required on GitHub's free plan**)
+- [ ] Turn on GitHub Pages from `main`
+- [ ] Open the address and save it to each phone's home screen
+
+## Phase 6: Real-phone check
+
+**Do this before game night.** The automated tests use a stand-in for the public PeerJS service, so this is the first run through the real one.
+
+- [ ] Two phones on the same Wi-Fi: start, join, play one round
+- [ ] At least one iPhone and one Android, if the family has both
+- [ ] Lock a player's phone for 20 seconds, unlock it, check that it rejoins
+- [ ] Refresh the gamemaster's page during a round
+- [ ] Optional: try one phone on mobile data. If it can't connect, use Wi-Fi or add a relay in `js/config.js`
+
+## Phase 7: After game night
+
+Pick from these once you've played:
+
+- [ ] A deck per player, so kids draw Easy while adults draw Impossible
+- [ ] A QR code in the lobby
+- [ ] Family cards: inside jokes, relatives, places you've been
+- [ ] A guessing timer, if turns run long
+
+## Risks
+
+| Risk | Effect | What covers it |
+| --- | --- | --- |
+| The free PeerJS service is down | No new players can join; a game in progress carries on | Retries by itself. If it happens often, `js/config.js` can point to another server |
+| Phones on different networks | Some can't connect | Same Wi-Fi, or add a relay |
+| The gamemaster's phone locks or runs out of battery | The game pauses for everyone | Screen stays awake, party resumes on reopening. Plug that phone in |

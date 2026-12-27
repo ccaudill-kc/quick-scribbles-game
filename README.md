@@ -1,1 +1,44 @@
-# Quick-Scribbles
+# Quick Scribbles
+
+A 60-second drawing party game for the family. Everyone uses their own phone for cards, timer and points, and draws on real paper.
+
+## How to play
+
+1. One person taps **Start a party** and becomes the gamemaster. They play too.
+2. Everyone else taps **Join a party** and enters the 4-letter access code and their name, or opens the invite link.
+3. The gamemaster picks a deck (Easy, Hard, Impossible, or Mix) and hits **Go!**
+4. Every phone shows a different card: one category, ten things to draw. You have 60 seconds. **No letters, numbers or symbols.**
+5. When the bell rings, take turns holding up your paper. The others see your category and shout guesses. Tap each one they get. Each is worth a point to you.
+6. On the scores screen the gamemaster can correct anyone with **−** and **+**, then start the next round or finish the game.
+
+## Put it online
+
+1. Get these files onto the `main` branch.
+2. **Settings → General → Danger Zone → Change visibility → Public.** GitHub Pages needs a public repository on the free plan. With GitHub Pro you can skip this step.
+3. **Settings → Pages → Source: Deploy from a branch → `main`, `/ (root)` → Save.**
+4. After a minute or two, the address appears at the top of that page. Open it on each phone.
+
+There is no build step. Any change pushed to `main` goes live by itself.
+
+## Good to know
+
+- **Put every phone on the same Wi-Fi.** Phones talk directly to each other, and that is where it works best. A phone on mobile data may not get through.
+- **Keep the gamemaster's phone open on the game.** It runs the party. The game keeps the screen awake where the phone allows it, and if the page is refreshed the party picks up where it left off.
+- **A dropped phone rejoins by itself.** If someone closes the page completely, they can rejoin with the same code and name and keep their points.
+- **Cards don't repeat** until a deck runs out. The gamemaster's phone remembers used cards between parties.
+- Nothing is stored online. The free [PeerJS](https://peerjs.com) service introduces the phones to each other, and the game itself stays between them.
+
+## Changing things
+
+| To change | Edit |
+| --- | --- |
+| Cards | `js/cards.js`, one card per line |
+| Round length, player limit, connection relay | `js/config.js` |
+| Colours and fonts | top of `css/style.css` |
+| Rules and scoring | `js/game.js` |
+
+To play locally, run `npm start`. To test, run `npm install`, then `npm test` (cards and rules) and `npm run test:e2e` (whole games across several browsers).
+
+The project plan is in [docs/PLAN.md](docs/PLAN.md).
+
+Fonts: Ranchers and Signika (SIL Open Font License). Networking: PeerJS (MIT). Licences sit beside the files. All cards were written for this project.

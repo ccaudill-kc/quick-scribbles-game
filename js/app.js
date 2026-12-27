@@ -1,0 +1,328 @@
+// Ties it together: the gamemaster's phone runs the game, guests' phones mirror it.
+import { CONFIG } from './config.js';
+import * as G from './game.js';
+import { openHub, joinHub, newCode, cleanCode, newId } from './net.js';
+import { renderScreen, renderBar, screenOf, swap, ask } from './ui.js';
+import { sounds, buzz, isMuted, setMuted } from './sound.js';
+
+const $ = (id) => document.getElementById(id);
+const ui = { screen: 'home', view: null, busy: false, error: '', form: { name: '', code: '' } };
+let hub = null, link = null; // hub: gamemaster only. link: guests only.
+let game = null, token = null;
+let seats = new Map(); // player id -> their connection
+let deadline = 0;
+
+/* ---------- remembering things on this phone ---------- */
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* private mode */ } },
+};
+function remember() {
+  // Keep track of used cards between parties, so next weekend starts fresh.
+  if (game) store.set('qs-used', game.used);
+  store.set('qs-session', game
+  ? { role: 'host', game, token, at: Date.now() }
+  : { role: 'guest', code: ui.form.code, name: ui.form.name, id: ui.playerId, at: Date.now() });
+}
+
+/* ---------- drawing the page ---------- */
+let shown = null;
+function render() {
+  const name = screenOf(ui), changed = name !== shown;
+  const app = $('app');
+  swap(app, renderScreen(ui, act));
+  app.firstChild.classList.toggle('enter', changed);
+  document.body.dataset.screen = name;
+  $('bar').hidden = !ui.view;
+  if (ui.view) swap($('bar'), renderBar(ui.view, isMuted(), act));
+  if (changed) {
+    shown = name;
+    scrollTo(0, 0);
+    const field = [...app.querySelectorAll('input:not([type=radio])')].find((i) => !i.value);
+    (field ?? app.querySelector('[tabindex="-1"]'))?.focus({ preventScroll: true });
+  }
+  paintClock();
+}
+function banner(text) { const b = $('banner'); b.textContent = text || ''; b.hidden = !text; }
+
+function showView(next) {
+  const was = ui.view;
+  ui.view = next; ui.busy = false; ui.error = '';
+  deadline = performance.now() + next.msLeft;
+  if (was?.phase !== next.phase) {
+    lastSecond = null;
+    if (next.phase === 'draw') { sounds.go(); buzz(120); }
+    if (next.phase === 'stop' && was) { sounds.bell(); buzz([200, 80, 200, 80, 300]); }
+    if (next.phase === 'final' && was) sounds.win();
+  } else if (next.phase === 'guess' && was.spot.id === next.spot.id && next.spot.ticks.length > was.spot.ticks.length) sounds.point();
+  render();
+}
+
+/* ---------- the clock ---------- */
+let lastSecond = null;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function paintClock() {
+  const phase = ui.view?.phase;
+  if (phase !== 'ready' && phase !== 'draw') return;
+  const ms = Math.max(0, deadline - performance.now());
+  const secs = Math.ceil(ms / 1000);
+  if (phase === 'ready') {
+    const el = document.querySelector('[data-count]');
+    if (el) el.textContent = String(Math.max(1, secs));
+    if (secs !== lastSecond && secs > 0) sounds.count();
+  } else {
+    const climb = 1 - (calm.matches ? secs * 1000 : ms) / (CONFIG.roundSeconds * 1000);
+    document.querySelector('[data-puck]')?.style.setProperty('--climb', Math.min(1, Math.max(0, climb)));
+    const el = document.querySelector('[data-secs]');
+    if (el) el.textContent = String(secs);
+    document.body.classList.toggle('last-ten', secs <= 10);
+    if (secs !== lastSecond && secs <= 10 && secs > 0) sounds.tick();
+  }
+  lastSecond = secs;
+}
+(function loop() { paintClock(); requestAnimationFrame(loop); })();
+
+/* ---------- gamemaster ---------- */
+function publish() {
+  const now = Date.now();
+  for (const [id, seat] of seats) seat.send({ t: 'state', view: G.viewFor(game, id, now) });
+  showView(G.viewFor(game, game.hostId, now));
+  remember();
+}
+
+function fromGuest(seat, msg) {
+  if (!game) return;
+  if (msg.t === 'hello' && typeof msg.id === 'string' && msg.id && msg.id !== game.hostId) {
+    const res = G.join(game, msg.id, msg.name);
+    if (res.error) { seat.send({ t: 'no', why: res.error }); return; }
+    const old = seats.get(msg.id);
+    seat.playerId = msg.id;
+    seats.set(msg.id, seat);
+    if (old && old !== seat) old.drop();
+    publish();
+  } else if (seats.get(seat.playerId) !== seat) {
+    // Not a seated player: ignore.
+  } else if (msg.t === 'tick') {
+    G.tick(game, seat.playerId, msg.i, !!msg.on);
+    publish();
+  } else if (msg.t === 'bye') {
+    // Left on purpose. Keep the seat if they have points to come back to.
+    const id = seat.playerId;
+    seats.delete(id);
+    if (game.phase === 'lobby') G.removePlayer(game, id); else G.setOnline(game, id, false);
+    publish();
+  }
+}
+
+function runParty(resumed) {
+  hub?.close();
+  seats = new Map();
+  hub = openHub(game.code, token, {
+    open() { ui.busy = false; publish(); },
+    codeTaken() {
+      hub?.close(); hub = null;
+      if (resumed) { setTimeout(() => game && runParty(true), 3000); return; }
+      game.code = newCode();
+      runParty(false);
+    },
+    trouble(is) {
+      if (ui.view) banner(is ? 'New players can’t join right now. Trying to fix it…' : '');
+      else if (is && !resumed) giveUp('Can’t reach the party service. Check your internet and try again.');
+    },
+    message: fromGuest,
+    gone(seat) {
+      if (!game || seats.get(seat.playerId) !== seat) return;
+      seats.delete(seat.playerId);
+      G.setOnline(game, seat.playerId, false);
+      publish();
+    },
+  });
+}
+setInterval(() => { if (game && ui.view && G.advanceClock(game, Date.now())) publish(); }, 100);
+
+const HOST_MOVES = {
+  deck: (d) => G.setDeck(game, d),
+  go: () => G.deal(game, Date.now()),
+  stop: () => G.stopEarly(game),
+  guess: () => G.startGuessing(game),
+  next: () => G.nextTurn(game),
+  prev: () => G.previousTurn(game),
+  adjust: (id, by) => G.adjust(game, id, by),
+  finish: () => G.finish(game),
+  unfinish: () => G.backToScores(game),
+  again: () => G.playAgain(game),
+};
+
+/* ---------- guests ---------- */
+const WHY = {
+  nocode: () => `No party is using the code ${ui.form.code}. Check it with your gamemaster.`,
+  blocked: () => 'Found the party but couldn’t connect. Put both phones on the same Wi-Fi and try again.',
+  offline: () => 'Can’t reach the party service. Check your internet and try again.',
+  closed: () => 'The connection dropped. Try again.',
+  name: () => `Someone called ${ui.form.name} is already playing. Pick another name.`,
+  noname: () => 'Type your name to join.',
+  full: () => 'This party is full.',
+};
+function giveUp(message, screen = ui.screen === 'reopening' ? 'join' : ui.screen) {
+  hub?.close(); link?.close();
+  hub = link = game = null;
+  Object.assign(ui, { view: null, busy: false, error: message, screen });
+  document.body.classList.remove('last-ten');
+  banner('');
+  render();
+}
+
+function connect(resumed) {
+  let mine;
+  const leaveWith = (message, screen) => { store.del('qs-session'); giveUp(message, screen); };
+  mine = link = joinHub(ui.form.code, { id: ui.playerId, name: ui.form.name }, {
+    status(st) {
+      if (link !== mine && mine) return;
+      if (st === 'connected') banner('');
+      if (st === 'lost') banner('Lost touch with the gamemaster’s phone. Reconnecting…');
+    },
+    failed(why) {
+      if (link !== mine) return;
+      // After a refresh the gamemaster may be reloading too, so keep knocking a while.
+      if (resumed > 0 && why !== 'blocked') { setTimeout(() => link === mine && connect(resumed - 1), 1500); return; }
+      leaveWith(WHY[why]());
+    },
+    message(msg) {
+      if (link !== mine) return;
+      if (msg.t === 'state') { showView(msg.view); remember(); }
+      if (msg.t === 'no') leaveWith((WHY[msg.why] ?? WHY.closed)());
+      if (msg.t === 'removed') leaveWith('The gamemaster removed you from the party.', 'join');
+      if (msg.t === 'closed') { ui.form.code = ''; leaveWith('The gamemaster closed the party.', 'join'); }
+    },
+  });
+}
+
+/* ---------- things people can do ---------- */
+const act = {
+  go(screen) { ui.screen = screen; ui.error = ''; render(); },
+
+  host() {
+    ui.form.name = G.cleanName(ui.form.name);
+    if (!ui.form.name) { ui.error = 'Type your name to start.'; render(); return; }
+    store.set('qs-name', ui.form.name);
+    ui.busy = true; ui.error = ''; render();
+    token = newId();
+    game = G.createGame({ code: newCode(), hostId: newId(), hostName: ui.form.name });
+    const used = store.get('qs-used');
+    if (Array.isArray(used)) game.used = used;
+    runParty(false);
+  },
+
+  join() {
+    ui.form.name = G.cleanName(ui.form.name);
+    ui.form.code = cleanCode(ui.form.code);
+    if (ui.form.code.length !== 4) ui.error = 'The access code is 4 letters.';
+    else if (!ui.form.name) ui.error = WHY.noname();
+    else ui.error = '';
+    if (ui.error) { render(); return; }
+    store.set('qs-name', ui.form.name);
+    ui.playerId = newId();
+    ui.busy = true; render();
+    connect(0);
+  },
+
+  host_(move, ...args) { if (game) { HOST_MOVES[move](...args); publish(); } },
+
+  tick(i, on) {
+    if (game) { G.tick(game, game.hostId, i, on); publish(); } else link?.send({ t: 'tick', i, on });
+  },
+
+  async invite() {
+    const url = `${location.origin}${location.pathname}#${ui.view.code}`;
+    const share = { title: 'Quick Scribbles', text: `Join my Quick Scribbles party! Code: ${ui.view.code}`, url };
+    try {
+      if (navigator.share) { await navigator.share(share); return; }
+      await navigator.clipboard.writeText(url);
+      flash('Invite link copied');
+    } catch (e) {
+      if (e.name !== 'AbortError') flash(`Tell them the code: ${ui.view.code}`);
+    }
+  },
+
+  async remove(p) {
+    if (!await ask(`Remove ${p.name}?`, 'Their points go too. They can join again with the code.', 'Remove')) return;
+    if (!game) return;
+    const seat = seats.get(p.id);
+    seat?.send({ t: 'removed' });
+    seats.delete(p.id);
+    if (seat) setTimeout(() => seat.drop(), 500);
+    G.removePlayer(game, p.id);
+    publish();
+  },
+
+  mute() { setMuted(!isMuted()); render(); },
+
+  async leaveAsk() {
+    const ok = game
+      ? await ask('Close the party?', 'You’re the gamemaster, so this ends the game for everyone.', 'Close it')
+      : await ask('Leave the party?', 'You can come back with the same code and name.', 'Leave');
+    if (ok) act.leave();
+  },
+
+  leave() {
+    for (const seat of seats.values()) seat.send({ t: 'closed' });
+    seats = new Map();
+    link?.send({ t: 'bye' });
+    store.del('qs-session');
+    if (location.hash) history.replaceState(null, '', location.pathname);
+    ui.form.code = '';
+    giveUp('', 'home');
+  },
+};
+
+let flashing;
+function flash(text) {
+  banner(text);
+  clearTimeout(flashing);
+  flashing = setTimeout(() => { if ($('banner').textContent === text) banner(''); }, 2500);
+}
+
+/* ---------- keep the screen awake during a party ---------- */
+let wake = null;
+async function stayAwake() {
+  if (!ui.view || wake || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+  try {
+    wake = await navigator.wakeLock.request('screen');
+    wake.addEventListener('release', () => { wake = null; });
+  } catch { wake = null; }
+}
+addEventListener('pointerdown', stayAwake);
+document.addEventListener('visibilitychange', stayAwake);
+
+/* ---------- start-up ---------- */
+function boot() {
+  ui.form.name = store.get('qs-name') ?? '';
+  const invited = cleanCode(location.hash);
+  const saved = store.get('qs-session');
+  const fresh = saved && Date.now() - saved.at < CONFIG.resumeHours * 3600e3;
+  const savedCode = saved?.game?.code ?? saved?.code;
+
+  if (fresh && (!invited || invited === savedCode)) {
+    ui.screen = 'reopening';
+    ui.form.code = savedCode;
+    ui.form.name = saved.name ?? ui.form.name;
+    render();
+    if (saved.role === 'host') {
+      ({ game, token } = saved);
+      for (const p of game.players) p.online = p.id === game.hostId;
+      runParty(true);
+    } else {
+      ui.playerId = saved.id;
+      connect(8);
+    }
+    return;
+  }
+  if (invited) { ui.form.code = invited; ui.screen = 'join'; }
+  render();
+}
+addEventListener('hashchange', () => {
+  const code = cleanCode(location.hash);
+  if (code && !ui.view && !ui.busy) { ui.form.code = code; act.go('join'); }
+});
+boot();

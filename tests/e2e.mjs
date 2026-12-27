@@ -1,0 +1,176 @@
+// Plays real games across separate "phones" through a local PeerJS server.
+//   npm install && npm run test:e2e        (SHOTS=folder saves screenshots)
+// The scenarios are independent parties, so they run side by side.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { PeerServer } from 'peer';
+import { serve } from './serve.mjs';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const SHOTS = process.env.SHOTS;
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+
+const site = await serve(8123);
+const broker = PeerServer({ host: '127.0.0.1', port: 9123, path: '/' });
+const browser = await chromium.launch();
+const problems = [];
+
+async function phone(name, width = 390, height = 844) {
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(() => {
+    globalThis.QS_CONFIG = { roundSeconds: 12, readySeconds: 2, peer: { host: '127.0.0.1', port: 9123, path: '/', secure: false } };
+  });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(20000);
+  page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERROR PeerJS|WebSocket/.test(m.text())) problems.push(`${name}: ${m.text()}`); });
+  return Object.assign(page, { who: name });
+}
+const press = (p, name, exact = false) => p.getByRole('button', { name, exact }).click();
+const on = (screen, ...phones) => Promise.all(phones.map((p) => p.waitForSelector(`.s-${screen}`)));
+const shot = async (p, n) => {
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wide > 0) problems.push(`${p.who} ${n}: page is ${wide}px too wide`);
+  if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/${n}.png` }); }
+};
+const step = (t) => console.log('ok -', t);
+
+async function host(name) {
+  const p = await phone(name);
+  await p.goto(site.url); await press(p, 'Start a party');
+  await p.getByLabel('Your name').fill(name); await press(p, 'Open the party'); await on('lobby', p);
+  return [p, await p.locator('.code').textContent()];
+}
+async function guest(name, code, ...size) {
+  const p = await phone(name, ...size);
+  await p.goto(`${site.url}#${code}`);
+  assert.equal(await p.getByLabel('Access code').inputValue(), code);
+  await p.getByLabel('Your name').fill(name); await press(p, 'Join the party');
+  return p;
+}
+
+async function fullGame() {
+  const dad = await phone('Dad');
+  await dad.goto(site.url); if (SHOTS) await dad.waitForTimeout(2800); await shot(dad, '01-home');
+  await press(dad, 'Start a party'); await press(dad, 'Open the party');
+  await dad.getByText('Type your name to start.').waitFor();
+  await dad.getByLabel('Your name').fill('Dad'); await shot(dad, '02-start');
+  await press(dad, 'Open the party'); await on('lobby', dad);
+  const code = await dad.locator('.code').textContent();
+  assert.match(code, /^[A-Z]{4}$/);
+  assert.ok(await dad.getByRole('button', { name: 'Go!' }).isDisabled());
+
+  const mia = await phone('Mia', 320, 568);
+  await mia.goto(site.url); await press(mia, 'Join a party');
+  await mia.getByLabel('Access code').fill('zzzz'); await mia.getByLabel('Your name').fill('dad');
+  await press(mia, 'Join the party'); await mia.getByText('No party is using the code ZZZZ').waitFor();
+  await mia.getByLabel('Access code').fill(code.toLowerCase());
+  await press(mia, 'Join the party'); await mia.getByText('already playing').waitFor(); await shot(mia, '03-join');
+  await mia.getByLabel('Your name').fill('Mia'); await press(mia, 'Join the party'); await on('lobby', mia);
+  step('wrong code and duplicate name are explained, then joining works');
+
+  const leo = await guest('Leo <b>x</b>', code, 844, 390); await on('lobby', leo);
+  await dad.getByText('Leo <b>x</b>').waitFor();
+  step('invite link fills in the code; names are shown as plain text');
+
+  await dad.getByText('Hard', { exact: true }).click();
+  await mia.getByText('Hard deck.').waitFor();
+  await shot(dad, '04-lobby-host'); await shot(mia, '05-lobby-guest');
+  await press(dad, 'Go!'); await on('ready', dad, mia, leo); await shot(dad, '06-ready');
+  await on('draw', dad, mia, leo);
+  const cards = await Promise.all([dad, mia, leo].map((p) => p.locator('.card h1').textContent()));
+  assert.equal(new Set(cards).size, 3);
+  const clocks = await Promise.all([dad, mia, leo].map(async (p) => +(await p.locator('[data-secs]').textContent())));
+  assert.ok(Math.max(...clocks) - Math.min(...clocks) <= 1, `clocks agree: ${clocks}`);
+  for (const p of [dad, mia, leo]) {
+    assert.equal(await p.locator('.items li').count(), 10);
+    const over = await p.evaluate(() => {
+      const box = (s) => document.querySelector(s).getBoundingClientRect(), list = document.querySelector('.items');
+      return Math.max(box('.rule').bottom - box('.card').bottom, box('.card').bottom - innerHeight, list.scrollHeight - list.clientHeight - 1);
+    });
+    if (over > 1) problems.push(`${p.who}: drawing card overflows by ${over}px`);
+  }
+  await shot(dad, '07-draw-host'); await shot(mia, '08-draw-small'); await shot(leo, '09-draw-landscape');
+  step('everyone got a different card and the clocks agree');
+
+  // The hardest case: the gamemaster's page reloads in the middle of a round.
+  await dad.reload(); await on('draw', dad);
+  assert.equal(await dad.locator('.card h1').textContent(), cards[0]);
+  await on('stop', dad, mia, leo); await shot(mia, '10-stop');
+  step('gamemaster refreshed mid-round, kept the same card, and every phone was back for the bell');
+
+  await press(dad, 'Start guessing'); await on('guess', dad, mia, leo); await shot(dad, '11-guess-mine');
+  for (const i of [0, 2, 5, 5]) await dad.locator('.picks button').nth(i).click(); // the second 5 takes it back
+  await mia.waitForFunction(() => document.querySelectorAll('.blanks .got').length === 2);
+  assert.equal(await mia.locator('.picks').count(), 0);
+  await shot(mia, '12-guess-other');
+  await press(dad, 'Next: Mia'); await mia.locator('.picks').waitFor();
+  for (const i of [1, 3, 4, 7]) await mia.locator('.picks button').nth(i).click();
+  await dad.waitForFunction(() => document.querySelectorAll('.blanks .got').length === 4);
+  await shot(dad, '13-guess-host');
+  step('the drawer ticks answers; everyone else sees only what has been guessed');
+
+  await press(dad, 'Next: Leo'); await press(dad, 'See the scores'); await on('score', dad, mia, leo);
+  await press(dad, 'Give Mia a point'); await press(dad, 'Give Mia a point'); await press(dad, 'Take a point from Dad');
+  await mia.waitForFunction(() => document.querySelector('.mine b').textContent === '6');
+  assert.equal(await mia.getByRole('button', { name: /Give|Take/ }).count(), 0);
+  await shot(dad, '14-score-host'); await shot(mia, '15-score-guest');
+  step('plus and minus work, and only for the gamemaster');
+
+  await press(dad, 'Finish the game'); await on('final', dad, mia, leo);
+  await mia.getByText('Mia wins!').waitFor(); await shot(mia, '16-final'); await shot(dad, '17-final-host');
+  await press(dad, 'Play again'); await on('lobby', dad, mia, leo);
+  await mia.getByText('Mia 0 points').waitFor();
+  step('winner announced, and playing again resets the points');
+}
+
+async function mishaps() {
+  const [mum, code] = await host('Mum');
+  const [ana, ben] = await Promise.all([guest('Ana', code), guest('Ben', code)]); await on('lobby', ana, ben);
+  await press(mum, 'Go!'); await on('draw', mum, ana, ben);
+
+  const nana = await guest('Nana', code, 768, 1024);
+  await nana.getByText('You arrived mid-round').waitFor(); await shot(nana, '20-late-tablet');
+  step('someone arriving mid-round waits for the next card');
+
+  await press(mum, "Everyone's finished"); await press(mum, 'Start guessing');
+  await press(mum, 'Next: Ana'); await ana.locator('.picks').waitFor();
+  await ana.goto('about:blank');
+  await mum.getByText('dropped out').waitFor({ timeout: 25000 }); await shot(mum, '21-standing-in');
+  await mum.locator('.picks button').first().click();
+  await ana.goto(site.url); await ana.locator('.picks [aria-pressed=true]').waitFor();
+  assert.equal(await mum.locator('.picks').count(), 0);
+  step('a dropped phone rejoins by itself, and the gamemaster covers for it meanwhile');
+
+  await press(mum, 'Next: Ben'); await press(mum, 'See the scores'); await on('score', mum, nana);
+  await press(mum, 'Next round'); await on('draw', nana, ana); await shot(nana, '22-draw-tablet');
+  assert.equal(await nana.locator('.items li').count(), 10);
+  await ben.locator('#bar').getByRole('button', { name: 'Leave' }).click();
+  await ben.locator('dialog').getByRole('button', { name: 'Leave' }).click();
+  await on('home', ben);
+  await press(mum, "Everyone's finished"); await press(mum, 'Start guessing');
+  for (let i = 0; i < 3; i++) await mum.locator('button', { hasText: /^Next:/ }).click();
+  await press(mum, 'See the scores');
+  await press(mum, 'Remove Ben'); await shot(mum, '23-dialog'); await press(mum, 'Remove', true);
+  await mum.waitForFunction(() => !document.querySelector('#app').textContent.includes('Ben'));
+  step('leaving, and removing a player');
+
+  await mum.locator('#bar').getByRole('button', { name: 'Leave' }).click(); await press(mum, 'Close it');
+  await nana.getByText('The gamemaster closed the party').waitFor(); await on('home', mum);
+  await nana.reload(); await nana.waitForSelector('.s-home, .s-join');
+  step('closing the party lets everyone go');
+}
+
+try {
+  const results = await Promise.allSettled([fullGame(), mishaps()]);
+  for (const r of results) if (r.status === 'rejected') problems.push(r.reason.stack.split('\n').slice(0, 12).join('\n'));
+  if (problems.length) {
+    console.error('\nFAILED\n' + problems.join('\n'));
+    process.exitCode = 1;
+    if (SHOTS) for (const c of browser.contexts()) for (const p of c.pages()) await p.screenshot({ path: `${SHOTS}/fail-${p.who?.replace(/\W/g, '')}.png` }).catch(() => {});
+  } else console.log('\nAll good.');
+} finally {
+  await browser.close(); site.close();
+  setTimeout(() => process.exit(), 200);
+}
