@@ -21,6 +21,11 @@ async function phone(name, width = 390, height = 844) {
   await ctx.addInitScript(() => {
     globalThis.QS_CONFIG = { roundSeconds: 12, readySeconds: 2, peer: { host: '127.0.0.1', port: 9123, path: '/', secure: false } };
   });
+  await ctx.addInitScript(() => {
+    globalThis.rings = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer.duration > 3) globalThis.rings++; return start.apply(this, a); };
+  });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
@@ -34,6 +39,7 @@ const shot = async (p, n) => {
   if (wide > 0) problems.push(`${p.who} ${n}: page is ${wide}px too wide`);
   if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/${n}.png` }); }
 };
+const rings = (...phones) => Promise.all(phones.map((p) => p.evaluate(() => globalThis.rings)));
 const step = (t) => console.log('ok -', t);
 
 async function host(name) {
@@ -97,7 +103,10 @@ async function fullGame() {
   // The hardest case: the gamemaster's page reloads in the middle of a round.
   await dad.reload(); await on('draw', dad);
   assert.equal(await dad.locator('.card h1').textContent(), cards[0]);
-  await on('stop', dad, mia, leo); await shot(mia, '10-stop');
+  assert.deepEqual(await rings(mia, leo), [0, 0], 'silent while drawing');
+  await on('stop', dad, mia, leo); await dad.waitForTimeout(300);
+  assert.deepEqual(await rings(mia, leo), [1, 1], 'bell rings once on each phone');
+  await shot(mia, '10-stop');
   step('gamemaster refreshed mid-round, kept the same card, and every phone was back for pencils down');
 
   await press(dad, 'Start guessing'); await on('guess', dad, mia, leo); await shot(dad, '11-guess-mine');
@@ -138,7 +147,10 @@ async function mishaps() {
   await nana.getByText('You arrived mid-round').waitFor(); await shot(nana, '20-late-tablet');
   step('someone arriving mid-round waits for the next card');
 
-  await press(mum, "Everyone's finished"); await press(mum, 'Start guessing');
+  await press(mum, "Everyone's finished"); await on('stop', mum, ana, ben, nana); await mum.waitForTimeout(300);
+  assert.deepEqual(await rings(mum, ana, ben, nana), [1, 1, 1, 1], 'ending early rings every phone once');
+  step('the bell rings once on every phone when a round ends early');
+  await press(mum, 'Start guessing');
   await press(mum, 'Next: Ana'); await ana.locator('.items li').first().waitFor();
   await ana.goto('about:blank');
   await mum.getByText('dropped out').waitFor({ timeout: 25000 }); await shot(mum, '21-standing-in');

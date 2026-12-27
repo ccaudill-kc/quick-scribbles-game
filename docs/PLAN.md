@@ -35,7 +35,7 @@
 - [x] Yellow carnival booth, striped awning, lit sign, ticket-stub players
 - [x] Strongman-tower timer: the puck climbs to the bell over 60 seconds
 - [x] Plus and minus on each player's turn and on the scores screen, on the gamemaster's phone only
-- [x] Silent: no sounds or vibration
+- [x] One sound only: a warm bell for "pencils down"
 - [x] Home-screen icon for iPhone and Android
 - [x] Fits small phones, tablets and sideways screens
 
@@ -60,6 +60,7 @@ Do these in order. Each one blocks the next. Steps are in the [README](../README
 
 - [ ] Two phones on the same Wi-Fi: start, join, play one round
 - [ ] At least one iPhone and one Android, if the family has both
+- [ ] Every device rings at the end of the round, including an iPhone switched to silent
 - [ ] Lock a player's phone for 20 seconds, unlock it, check that it rejoins
 - [ ] Refresh the gamemaster's page during a round
 - [ ] Optional: try one phone on mobile data. If it can't connect, use Wi-Fi or add a relay in `js/config.js`
