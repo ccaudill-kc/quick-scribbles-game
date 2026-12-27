@@ -105,7 +105,7 @@ async function fullGame() {
   assert.equal(await dad.locator('.card h1').textContent(), cards[0]);
   assert.deepEqual(await rings(mia, leo), [0, 0], 'silent while drawing');
   await on('stop', dad, mia, leo); await dad.waitForTimeout(300);
-  assert.deepEqual(await rings(mia, leo), [1, 1], 'bell rings once on each phone');
+  assert.deepEqual(await rings(mia, leo), [1, 1], 'jingle plays once on each phone');
   await shot(mia, '10-stop');
   step('gamemaster refreshed mid-round, kept the same card, and every phone was back for pencils down');
 
@@ -148,8 +148,8 @@ async function mishaps() {
   step('someone arriving mid-round waits for the next card');
 
   await press(mum, "Everyone's finished"); await on('stop', mum, ana, ben, nana); await mum.waitForTimeout(300);
-  assert.deepEqual(await rings(mum, ana, ben, nana), [1, 1, 1, 1], 'ending early rings every phone once');
-  step('the bell rings once on every phone when a round ends early');
+  assert.deepEqual(await rings(mum, ana, ben, nana), [1, 1, 1, 1], 'ending early plays it once on every phone');
+  step('the jingle plays once on every phone when a round ends early');
   await press(mum, 'Start guessing');
   await press(mum, 'Next: Ana'); await ana.locator('.items li').first().waitFor();
   await ana.goto('about:blank');

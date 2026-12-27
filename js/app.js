@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import * as G from './game.js';
 import { openHub, joinHub, newCode, cleanCode, newId } from './net.js';
-import { setBell, ringBell } from './bell.js';
+import { readyJingle, playJingle } from './jingle.js';
 import { renderScreen, renderBar, screenOf, swap, ask } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,8 +51,8 @@ function showView(next) {
   ui.view = next; ui.busy = false; ui.error = '';
   deadline = performance.now() + next.msLeft;
   if (next.phase !== was?.phase) {
-    if (next.phase === 'ready' || next.phase === 'draw') setBell();
-    if (next.phase === 'stop' && was?.phase === 'draw') ringBell();
+    if (next.phase === 'ready' || next.phase === 'draw') readyJingle();
+    if (next.phase === 'stop' && was?.phase === 'draw') playJingle();
   }
   render();
 }
@@ -73,7 +73,7 @@ function paintClock() {
     const el = document.querySelector('[data-secs]');
     if (el) el.textContent = String(secs);
     document.body.classList.toggle('last-ten', secs <= 10);
-    if (ms === 0) ringBell();
+    if (ms === 0) playJingle();
   }
 }
 (function loop() { paintClock(); requestAnimationFrame(loop); })();
