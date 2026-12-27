@@ -1,4 +1,4 @@
-# Makes the end-of-round sound choices. Needs: pip install numpy scipy lameenc. The game uses pencils-down.mp3.
+# Makes the end-of-round sound choices. Needs: pip install numpy scipy lameenc. The chosen one becomes sounds/pencils-down.mp3.
 import numpy as np, lameenc
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
@@ -31,17 +31,17 @@ def place(total,*hits):
     return y
 def finish(y, fade=1.2):
     n=int(fade*FS); y[:,-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2
-    y=y/np.abs(y).max(); y=np.tanh(1.25*y)/np.tanh(1.25)          # gentle warmth, no clipping
+    y=y/np.abs(y).max(); y=np.tanh(1.9*y)/np.tanh(1.9)          # gentle warmth, no clipping
     return y*(10**(-1/20))/np.abs(y).max()
 
-f=293.66 # D4. Overtones tuned to a major chord, so it rings friendly instead of mournful.
-bell=[(f*.5,.42,6.0),(f,1.0,4.6),(f*1.26,.30,3.2),(f*1.5,.50,2.9),(f*2,1.0,2.7),(f*2.52,.26,1.6),(f*3.01,.20,1.1),(f*4.03,.07,.6)]
-A=finish(room(place(5.6,(0,.92,strike(bell,5.6)),(1.3,1,strike(bell,4.3)))))
-g=[(98,.7,6),(147,.8,5.5),(196.5,.9,5),(247,.6,4.4),(311,.75,4),(392,.7,3.4),(466,.5,2.8),(554,.42,2.2),(659,.3,1.7),(790,.2,1.2)]
-B=finish(room(strike(g,5.6,attack=.028,thump=.25,thump_f=260),2.2,.3,1900))
-chord=[]
-for n,a in((146.83,.5),(293.66,1),(440,.62),(587.33,.55),(739.99,.28)): chord+=[(n,a,4.2*(293/n)**.35),(n*2,a*.12,1.3)]
-C=finish(room(strike(chord,4.6,attack=.009,thump=.07),2.0,.28,2400))
+def cast(f,bright=1.0,ring=1.0):
+    """A cast bell: hum, prime, minor-third tierce, quint, nominal, then the short bright clang."""
+    low=[(.5,.38,5.5),(1,.80,4.2),(1.19,.42,3.4),(1.5,.24,2.3),(2,1.0,3.0)]
+    clang=[(2.52,.30,1.7),(2.67,.24,1.4),(3.01,.42,1.5),(4.17,.27,.9),(5.43,.16,.6),(6.8,.09,.4)]
+    return [(f*r,a,t*ring) for r,a,t in low]+[(f*r,a*bright,t*ring) for r,a,t in clang]
+def rings(parts,n,gap,total,**kw):
+    level=[.94,.97,1.0]
+    return finish(room(place(total,*[(i*gap,level[i],strike(parts,total-i*gap,attack=.0025,thump=.06,thump_f=1500,**kw)) for i in range(n)]),1.8,.17,4800),1.4)
 
 def save(y,name):
     pcm=(y.T*32767).astype('<i2'); wavfile.write(name+'.wav',FS,pcm)
@@ -52,6 +52,4 @@ def report(y,name,size):
     cen=(F*P).sum()/P.sum(); above=P[F>2000].sum()/P.sum()
     phone=hp(m,350,3); rms=lambda v:20*np.log10(np.sqrt((v[:int(.8*FS)]**2).mean()))
     print(f"{name}: {len(m)/FS:.1f}s {size//1024}KB  brightness centre {cen:.0f}Hz  above 2kHz {above*100:.2f}%  peak {20*np.log10(np.abs(y).max()):.1f}dB  first .8s {rms(m):.1f}dB, small speaker {rms(phone):.1f}dB  start {np.abs(m[:20]).max():.4f} end {np.abs(m[-20:]).max():.5f}")
-for y,n in((A,'pencils-down'),(B,'option-gong'),(C,'option-chime')): report(y,n,save(y,n))
-D=finish(room(strike(bell,4.6)))
-report(D,'option-single',save(D,'option-single'))
+for y,n in((rings(cast(392),3,1.15,6.6),'tower-3'),(rings(cast(523.25),3,1.05,6.0),'brass-3'),(rings(cast(659.26,.85,.85),3,.95,5.2),'hand-3'),(rings(cast(523.25),2,1.05,5.0),'brass-2')): report(y,n,save(y,n))
