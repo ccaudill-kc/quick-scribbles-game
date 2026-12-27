@@ -19,14 +19,14 @@ const problems = [];
 async function phone(name, width = 390, height = 844) {
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
   await ctx.addInitScript(() => {
-    globalThis.QS_CONFIG = { roundSeconds: 12, readySeconds: 2, peer: { host: '127.0.0.1', port: 9123, path: '/', secure: false } };
+    globalThis.QS_CONFIG = { roundSeconds: 12, peer: { host: '127.0.0.1', port: 9123, path: '/', secure: false } };
   });
   await ctx.addInitScript(() => {
     // Note when each sound starts, and when "Pencils down!" shows.
     const sounds = globalThis.sounds = [], { start, stop } = AudioBufferSourceNode.prototype;
-    AudioBufferSourceNode.prototype.start = function (when, from) { sounds.push(this.note = { at: performance.now(), from, clock: +(document.querySelector('[data-secs]')?.textContent ?? 0) }); return start.call(this, when, from); };
+    AudioBufferSourceNode.prototype.start = function (when, from) { sounds.push(this.note = { at: Date.now(), from, tick: this.buffer.duration > 8, clock: +(document.querySelector('[data-secs]')?.textContent ?? 0) }); return start.call(this, when, from); };
     AudioBufferSourceNode.prototype.stop = function () { this.note.cut = true; return stop.call(this); };
-    new MutationObserver(() => { if (document.querySelector('.s-stop')) globalThis.stopAt ??= performance.now(); }).observe(document, { childList: true, subtree: true });
+    new MutationObserver(() => { if (document.querySelector('.s-stop')) globalThis.stopAt ??= Date.now(); if (document.querySelector('.s-draw')) globalThis.drawAt ??= Date.now(); }).observe(document, { childList: true, subtree: true });
   });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
@@ -41,7 +41,7 @@ const shot = async (p, n) => {
   if (wide > 0) problems.push(`${p.who} ${n}: page is ${wide}px too wide`);
   if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/${n}.png` }); }
 };
-const heard = (p) => p.evaluate(() => ({ sounds: globalThis.sounds, stopAt: globalThis.stopAt }));
+const heard = (p) => p.evaluate(() => ({ sounds: globalThis.sounds.filter((s) => s.tick), counts: globalThis.sounds.filter((s) => !s.tick), stopAt: globalThis.stopAt, drawAt: globalThis.drawAt }));
 const step = (t) => console.log('ok -', t);
 
 async function host(name) {
@@ -99,14 +99,27 @@ async function fullGame() {
   assert.equal(await mia.locator('#rules[open]').count(), 0, 'the rules close when the round starts');
   step('the info button opens the rules, and they close when a round starts');
   await shot(dad, '06-ready');
+  await Promise.all([dad, mia, leo].map((p) => p.waitForFunction(() => document.querySelector('[data-count]')?.textContent === 'GO!'))); if (SHOTS) await mia.screenshot({ path: `${SHOTS}/06b-go.png` });
   await on('draw', dad, mia, leo);
+  const goes = [];
+  for (const p of [dad, mia, leo]) {
+    const { counts, drawAt } = await heard(p);
+    assert.equal(counts.length, 1, `${p.who}: hears one unbroken 3, 2, 1, GO`);
+    assert.ok(!counts[0].cut && counts[0].from < 0.25, `${p.who}: hears it from the 3`);
+    goes.push(counts[0].at + (3 - counts[0].from) * 1000);
+    assert.ok(Math.abs(drawAt - goes.at(-1) - 800) < 400, `${p.who}: the card follows GO`);
+  }
+  const apart = Math.max(...goes) - Math.min(...goes);
+  assert.ok(apart < 150, `GO lands together, ${apart.toFixed()}ms apart`);
+  step(`3, 2, 1, GO! lands on every phone within ${apart.toFixed()}ms, then the cards appear`);
   const cards = await Promise.all([dad, mia, leo].map((p) => p.locator('.card h1').textContent()));
   assert.equal(new Set(cards).size, 3);
   const clocks = await Promise.all([dad, mia, leo].map(async (p) => +(await p.locator('[data-secs]').textContent())));
   assert.ok(Math.max(...clocks) - Math.min(...clocks) <= 1, `clocks agree: ${clocks}`);
   for (const p of [dad, mia, leo]) {
     assert.equal(await p.locator('.items li').count(), 10);
-    const over = await p.evaluate(() => {
+    const over = await p.evaluate(async () => {
+      await Promise.all(document.querySelector('.card').getAnimations().map((a) => a.finished)); // let it finish sliding in
       const box = (s) => document.querySelector(s).getBoundingClientRect(), list = document.querySelector('.items');
       return Math.max(box('.rule').bottom - box('.card').bottom, box('.card').bottom - innerHeight, list.scrollHeight - list.clientHeight - 1);
     });

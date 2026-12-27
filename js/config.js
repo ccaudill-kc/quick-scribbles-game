@@ -1,7 +1,8 @@
 // Settings you might want to change. Everything else can be left alone.
 export const CONFIG = {
   roundSeconds: 60,     // drawing time
-  readySeconds: 3,      // "3, 2, 1" before the cards are revealed
+  readySeconds: 3,      // "3, 2, 1" before each round
+  goSeconds: 0.8,       // how long "GO!" shows before the cards are revealed
   goal: 30,             // points to win, until the gamemaster changes it in the lobby
   maxPlayers: 12,
   minPlayers: 2,

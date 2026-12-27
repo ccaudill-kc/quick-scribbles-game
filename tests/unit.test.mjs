@@ -27,18 +27,18 @@ const party = (n = 3) => {
 };
 const toGuess = (g) => {
   assert.ok(G.deal(g, 0));
-  G.advanceClock(g, 3000); G.advanceClock(g, 63000); G.startGuessing(g);
+  G.advanceClock(g, 3800); G.advanceClock(g, 63800); G.startGuessing(g);
 };
 
 test('clock runs ready, draw, stop', () => {
   const g = party();
   assert.ok(G.deal(g, 0));
-  assert.equal(G.advanceClock(g, 2999), false);
-  assert.equal(G.advanceClock(g, 3000), true);
+  assert.equal(G.advanceClock(g, 3799), false);
+  assert.equal(G.advanceClock(g, 3800), true);
   assert.equal(g.phase, 'draw');
-  assert.equal(G.viewFor(g, 'p1', 13000).msLeft, 50000);
-  assert.equal(G.advanceClock(g, 62999), false);
-  G.advanceClock(g, 63000);
+  assert.equal(G.viewFor(g, 'p1', 13800).msLeft, 50000);
+  assert.equal(G.advanceClock(g, 63799), false);
+  G.advanceClock(g, 63800);
   assert.equal(g.phase, 'stop');
 });
 
@@ -62,11 +62,11 @@ test('cards stay hidden until they should be seen', () => {
   const g = party();
   G.deal(g, 0);
   assert.equal(G.viewFor(g, 'h', 0).card, null);
-  G.advanceClock(g, 3000);
-  const a = G.viewFor(g, 'h', 3000), b = G.viewFor(g, 'p1', 3000);
+  G.advanceClock(g, 3800);
+  const a = G.viewFor(g, 'h', 3800), b = G.viewFor(g, 'p1', 3800);
   assert.notEqual(a.card.category, b.card.category);
   assert.ok(!JSON.stringify(a).includes(b.card.category), 'host view must not leak other cards');
-  G.advanceClock(g, 63000); G.startGuessing(g);
+  G.advanceClock(g, 63800); G.startGuessing(g);
   assert.equal(G.viewFor(g, 'p1', 0).spot.answers, null);
   assert.equal(G.viewFor(g, 'h', 0).spot.answers.length, 10);
 });
@@ -76,7 +76,7 @@ test('gamemaster gives points on a turn or at the end; never below zero; carried
   assert.ok(G.deal(g, 0));
   G.adjust(g, 'p1', 1);
   assert.equal(G.total(g.players[1]), 0, 'no points while drawing');
-  G.advanceClock(g, 3000); G.advanceClock(g, 63000); G.startGuessing(g);
+  G.advanceClock(g, 3800); G.advanceClock(g, 63800); G.startGuessing(g);
   for (let i = 0; i < 7; i++) G.adjust(g, 'h', 1);
   assert.equal(G.viewFor(g, 'p1', 0).spot.gained, 7);
   G.nextTurn(g); G.nextTurn(g);

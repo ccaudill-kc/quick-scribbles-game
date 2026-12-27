@@ -9,7 +9,7 @@ The **i** button at the top of every screen shows these rules during the game.
 1. One person taps **Start a party** and becomes the gamemaster. They play too.
 2. Everyone else taps **Join a party** and enters the 4-letter access code and their name, or opens the invite link.
 3. The gamemaster picks a deck (Easy, Hard, Impossible, or Mix), sets the **points to win** (30 unless changed, or no limit), and hits **Go!**
-4. Every phone shows a different card: one category, ten things to draw. You have 60 seconds. **No letters, numbers or symbols.**
+4. Every phone counts down **3, 2, 1, GO!** together, then shows a different card: one category, ten things to draw. You have 60 seconds. **No letters, numbers or symbols.**
 5. The last 10 seconds tick down to a big hit from the band. When the screen says **Pencils down!**, take turns holding up your paper. The others see your category and shout guesses while you check your list. Say how many they got, and the gamemaster adds your points with **−** and **+**.
 6. The scores screen shows everyone's points. The gamemaster can fix any of them there, then start the next round. Once everyone has had a turn, the first person to reach the goal wins; if the top score is tied, play a tiebreaker. The gamemaster can also tap **Finish the game** at any scores screen. **Replay with party** starts over with the same people and code.
 
@@ -31,7 +31,7 @@ Open the address in Safari, tap **Share → Add to Home Screen → Add**. It app
 - **Put every phone on the same Wi-Fi.** Phones talk directly to each other, and that is where it works best. A phone on mobile data may not get through.
 - **Keep the gamemaster's phone open on the game.** It runs the party. The game keeps the screen awake where the phone allows it, and if the page is refreshed the party picks up where it left off.
 - **A dropped phone rejoins by itself.** If someone closes the page completely, they can rejoin with the same code and name and keep their points.
-- **Turn the volume up.** The last 10 seconds of each round tick down to a big hit, and that is the only sound in the game. After refreshing the page, tap the screen once so your browser allows it.
+- **Turn the volume up.** The band counts everyone in with 3, 2, 1, GO!, and the last 10 seconds tick down to a big hit. After refreshing the page, tap the screen once so your browser allows it.
 - **Cards don't repeat** until a deck runs out. The gamemaster's phone remembers used cards between parties.
 - Nothing is stored online. The free [PeerJS](https://peerjs.com) service introduces the phones to each other, and the game itself stays between them.
 
@@ -42,6 +42,7 @@ Open the address in Safari, tap **Share → Add to Home Screen → Add**. It app
 | Cards | `js/cards.js`, one card per line. Stick to things everyone 12 and over would know |
 | Round length, usual points goal, player limit, connection relay | `js/config.js` |
 | Colours and fonts | top of `css/style.css` |
+| 3, 2, 1, GO! sound | replace `sounds/count-in.mp3` (GO must land 3 seconds in) |
 | Last-10-seconds sound | replace `sounds/pencils-down.mp3` (the final hit must land 10 seconds in) |
 | Rules and scoring | `js/game.js` |
 

@@ -90,7 +90,7 @@ function shuffle(list, rng) {
   return a;
 }
 
-/** "Go": bank last round's points, deal everyone a card, start the 3-2-1. */
+/** "Go": bank last round's points, deal everyone a card, start the 3, 2, 1, GO. */
 export function deal(g, now, rng = Math.random) {
   const seated = g.players.filter((p) => p.online);
   if (!BETWEEN_ROUNDS.includes(g.phase) || seated.length < CONFIG.minPlayers) return false;
@@ -116,7 +116,7 @@ export function deal(g, now, rng = Math.random) {
   g.turn = 0;
   g.round += 1;
   g.phase = 'ready';
-  g.endsAt = now + CONFIG.readySeconds * 1000;
+  g.endsAt = now + (CONFIG.readySeconds + CONFIG.goSeconds) * 1000;
   return true;
 }
 

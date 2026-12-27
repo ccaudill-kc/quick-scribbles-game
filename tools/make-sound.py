@@ -24,7 +24,23 @@ def last_ten():
     z=10
     return 11.5,z,[(DRUMS,64,ticks+[(z,.4,36,104),(z,.7,49,62)]),
      (PIZZ,64,[(t,.2,p,127) for t,p in run]+[(t,.2,p-12,120) for t,p in run])]+hit(z,.42,92)
-ALL={'pencils-down':last_ten}
+def count_in():
+    """3, 2, 1 from low brass and timpani, a snare roll, then the whole band on GO."""
+    z=3; parts=[(DRUMS,64,[(i,.2,36,88) for i in range(3)]+[(i,.1,38,74) for i in range(3)]+
+        [(2.4+i*.05,.05,38,40+4*i) for i in range(12)]+[(z,.3,36,112),(z,.3,38,104),(z,1.2,49,92)])]
+    for i in range(3):
+        parts+=[(TROMB,84,chord(i,.26,'F3 C4',98)),(HORN,40,chord(i,.26,'F3 A3',90)),(TUBA,64,[(i,.26,N('F2'),104)]),(TIMP,64,[(i,.5,N('F2'),100)])] if i==0 else []
+        if i: [parts[k][2].extend(x) for k,x in ((1,chord(i,.26,'F3 C4',98)),(2,chord(i,.26,'F3 A3',90)),(3,[(i,.26,N('F2'),104)]),(4,[(i,.5,N('F2'),100)]))]
+    parts+=[(TRUMPET,58,chord(z,.62,'F4 Bb4 D5',110)),(TRUMPET,74,chord(z,.62,'D4 F4',100))]
+    parts[1][2].extend(chord(z,.62,'F3 Bb3 D4',106)); parts[2][2].extend(chord(z,.62,'Bb3 F4',100)); parts[3][2].append((z,.62,N('Bb1'),114)); parts[4][2].append((z,.9,N('Bb2'),114))
+    return 4.4,z,parts
+def count_in_drums():
+    """The same count on woodblock and drums only, then the band on GO."""
+    n,z,parts=count_in()
+    parts=[(pr,pan,[x for x in notes if x[0]>=z or pr in(DRUMS,TIMP)]) for pr,pan,notes in parts]
+    parts[0][2].extend((i,.1,76,120) for i in range(3))
+    return n,z,parts
+ALL={'pencils-down':last_ten,'count-in':count_in,'count-in-drums':count_in_drums}
 
 def make(item):
     name,fn=item; dur,lead,parts=fn(); rng=np.random.default_rng(3); T=mido.second2tick
@@ -41,7 +57,7 @@ def make(item):
             k=round(T(t,960,500000)); tr.append(mido.Message('note_on' if on else 'note_off',channel=ch,note=p,velocity=v,time=k-last)); last=k
         tr.append(mido.MetaMessage('end_of_track',time=9000))
     mid.save(name+'.mid')
-    subprocess.run(['fluidsynth','-niq','-g','.5','-r',str(FS),'-o','synth.reverb.active=1','-o','synth.reverb.room-size=.45','-o','synth.reverb.damp=.35','-o','synth.reverb.level=.45','-F',name+'.raw.wav',SF,name+'.mid'],check=True,capture_output=True)
+    subprocess.run(['fluidsynth','-niq','-g','.5' if name=='pencils-down' else '.33','-r',str(FS),'-o','synth.reverb.active=1','-o','synth.reverb.room-size=.45','-o','synth.reverb.damp=.35','-o','synth.reverb.level=.45','-F',name+'.raw.wav',SF,name+'.mid'],check=True,capture_output=True)
     _,x=wavfile.read(name+'.raw.wav'); x=x.T.astype(float)/32768; raw=np.abs(x).max()
     first=np.argmax(np.abs(x).max(0)>.004); x=x[:,max(0,first-60):][:,:int(dur*FS)]
     x=sosfilt(butter(2,55,'high',fs=FS,output='sos'),x)

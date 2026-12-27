@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import * as G from './game.js';
 import { openHub, joinHub, newCode, cleanCode, newId } from './net.js';
-import { newRound, tick, timeUp, quiet } from './jingle.js';
+import { countIn, lastTen } from './jingle.js';
 import { renderScreen, renderBar, screenOf, swap, ask, showRules, hideRules } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,8 +51,9 @@ function showView(next) {
   deadline = performance.now() + next.msLeft;
   if (next.phase !== was?.phase) {
     if (next.phase === 'ready' || next.phase === 'stop') hideRules(); // don't miss your card
-    if (next.phase === 'ready' || next.phase === 'draw') newRound();
-    if (next.phase === 'stop' && was?.phase === 'draw') timeUp();
+    if (next.phase === 'ready') countIn.arm();
+    if (next.phase === 'draw') lastTen.arm();
+    if (next.phase === 'stop' && was?.phase === 'draw') lastTen.finish();
   }
   render();
 }
@@ -66,14 +67,21 @@ function paintClock() {
   const secs = Math.ceil(ms / 1000);
   if (phase === 'ready') {
     const el = document.querySelector('[data-count]');
-    if (el) el.textContent = String(Math.max(1, secs));
+    const toGo = ms - CONFIG.goSeconds * 1000;
+    const text = toGo > 0 ? String(Math.ceil(toGo / 1000)) : 'GO!';
+    if (el && el.textContent !== text) {
+      el.textContent = text;
+      el.classList.toggle('now', toGo <= 0);
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); // each beat lands with a thump
+    }
+    countIn.follow(toGo);
   } else {
     const climb = 1 - (calm.matches ? secs * 1000 : ms) / (CONFIG.roundSeconds * 1000);
     document.querySelector('[data-puck]')?.style.setProperty('--climb', Math.min(1, Math.max(0, climb)));
     const el = document.querySelector('[data-secs]');
     if (el) el.textContent = String(secs);
     document.body.classList.toggle('last-ten', secs <= 10);
-    tick(ms);
+    lastTen.follow(ms);
   }
 }
 (function loop() { paintClock(); requestAnimationFrame(loop); })();
@@ -158,7 +166,7 @@ const WHY = {
   full: () => 'This party is full.',
 };
 function giveUp(message, screen = ui.screen === 'reopening' ? 'join' : ui.screen) {
-  hub?.close(); link?.close(); quiet();
+  hub?.close(); link?.close(); countIn.quiet(); lastTen.quiet();
   hub = link = game = null;
   Object.assign(ui, { view: null, busy: false, error: message, screen });
   document.body.classList.remove('last-ten');

@@ -130,7 +130,7 @@ function lobby(v, act) {
 
 const ready = (v) => [
   h('h1', { class: 'title', tabindex: -1 }, 'Pencils ready'),
-  h('div', { class: 'countdown', 'data-count': '' }, String(CONFIG.readySeconds)),
+  h('div', { class: 'countdown', 'data-count': '' }),
   h('p', { class: 'lead' }, `Round ${v.round}. No letters, numbers or symbols.`),
 ];
 
@@ -282,7 +282,7 @@ export function swap(root, nodes) {
 
 const RULES = (goal) => [
   ['Get ready', 'Grab paper, a pencil and a phone, tablet or laptop. One person starts the party as gamemaster, and the rest join with the code. The gamemaster plays too.'],
-  ['Get your card', 'On Go, everyone gets a different category with ten things to draw. Keep your list secret.'],
+  ['Get your card', 'After 3, 2, 1, GO, everyone gets a different category with ten things to draw. Keep your list secret.'],
   [`Draw for ${CONFIG.roundSeconds} seconds`, 'No letters, numbers or symbols. The last 10 seconds tick, and the big hit means pencils down.'],
   ['Guess', 'Take turns holding up your paper. The others see your category and shout out guesses.'],
   ['Score', 'One point for each thing they guess. Say how many, and the gamemaster adds your points.'],

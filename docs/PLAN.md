@@ -37,7 +37,7 @@
 - [x] Yellow carnival booth, striped awning, lit sign, ticket-stub players
 - [x] Strongman-tower timer: the puck climbs to the bell over 60 seconds
 - [x] Plus and minus on each player's turn and on the scores screen, on the gamemaster's phone only
-- [x] One sound only: the last 10 seconds tick down to a big hit at zero
+- [x] Two sounds: 3, 2, 1, GO! on every device, and the last 10 seconds ticking down to a big hit at zero
 - [x] Info button with the rules on every screen
 - [x] Home-screen icon for iPhone and Android
 - [x] Fits small phones, tablets and sideways screens
@@ -63,6 +63,7 @@ Do these in order. Each one blocks the next. Steps are in the [README](../README
 
 - [ ] Two phones on the same Wi-Fi: start, join, play one round
 - [ ] At least one iPhone and one Android, if the family has both
+- [ ] Every device counts in together with 3, 2, 1, GO!
 - [ ] Every device ticks through the last 10 seconds and lands the hit at zero, including an iPhone switched to silent
 - [ ] Lock a player's phone for 20 seconds, unlock it, check that it rejoins
 - [ ] Refresh the gamemaster's page during a round
