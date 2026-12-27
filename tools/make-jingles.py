@@ -11,37 +11,33 @@ PIANO,VIBES,MARIMBA,GUITAR,BASS,STRINGS,TIMP,TRUMPET,TROMB,TUBA,HORN,CLAR,DRUMS=
 def N(s): return 12*(int(s[-1])+1)+{'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}[s[0]]+s.count('#')-s[1:].count('b')
 def chord(t,d,names,v,roll=0): return [(t+i*roll,d-i*roll,N(n),v) for i,n in enumerate(names.split())]
 
-def big_top():      # brass band "ba, ba, ba-BAAA" climbing to a held chord
-    a,b,c,z=0,.2,.4,.78; q=.15; L=1.5
-    return 3.3,[(TRUMPET,58,[(a,q,N('F4'),92),(b,q,N('G4'),94),(c,.3,N('A4'),100),(z,L,N('Bb4'),108)]),
-     (TRUMPET,74,[(a,q,N('D4'),84),(b,q,N('Eb4'),86),(c,.3,N('Eb4'),92),(z,L,N('F4'),98)]),
-     (HORN,40,chord(a,q,'Bb3 D4',88)+chord(b,q,'Bb3 Eb4',88)+chord(c,.3,'C4 Eb4',94)+chord(z,L,'Bb3 D4',102)),
-     (TROMB,84,chord(a,q,'F3 Bb3',90)+chord(b,q,'G3 Bb3',90)+chord(c,.3,'F3 A3',96)+chord(z,L,'F3 Bb3',104)),
-     (TUBA,64,[(a,q,N('Bb2'),96),(b,q,N('Eb2'),96),(c,.3,N('F2'),102),(z,L,N('Bb1'),112)]),
-     (TIMP,64,[(c,.12,N('F2'),70),(c+.12,.12,N('F2'),76),(c+.24,.14,N('F2'),84),(z,1.4,N('Bb2'),112)]),
-     (DRUMS,64,[(z,1.5,49,74),(z,.5,36,96),(a,.1,38,58),(b,.1,38,60),(c,.1,38,66)])]
-def curtain():      # warm piano and strings settling downward
-    z=1.36
-    return 4.0,[(PIANO,60,chord(0,.7,'Bb2 F3 D4',74,.02)+[(0,.36,N('D5'),88),(.34,.36,N('C5'),84)]+chord(.68,.68,'C3 G3 E4',76,.02)+[(.68,.36,N('Bb4'),88),(1.02,.36,N('G4'),84)]+chord(z,2.2,'F2 C3 A3 C4 F4 A4',88,.022)),
-     (STRINGS,68,chord(0,.7,'Bb3 D4',62)+chord(.68,.68,'Bb3 E4',66)+chord(z,1.7,'F3 A3 C4 F4',74)),
-     (BASS,64,[(0,.66,N('Bb1'),92),(.68,.64,N('C2'),92),(z,1.9,N('F1'),100)])]
-def cafe():         # jazz trio sign-off: walking bass, three chords, done
-    b=.40
-    return 3.4,[(BASS,64,[(0,.36,N('G2'),100),(b,.36,N('A2'),100),(2*b,.36,N('B2'),104),(3*b,.36,N('C3'),108),(4*b,.36,N('F#2'),102),(5*b,.36,N('G2'),102),(6*b,.95,N('C2'),112)]),
-     (PIANO,50,chord(3*b,.22,'E4 G4 A4 C5',90)+chord(4*b,.22,'Eb4 F#4 A4 C5',88)+chord(5*b,.22,'E4 G4 C5',90)+chord(6*b,.9,'C3 G3 E4 A4 D5',84,.012)),
-     (CLAR,80,[(0,.18,N('G4'),76),(.27,.12,N('A4'),72),(b,.2,N('C5'),80),(b+.27,.12,N('A4'),74),(2*b,.34,N('G4'),80)]),
-     (DRUMS,64,[(i*b,.3,51,60) for i in range(6)]+[(b+.27,.1,51,44),(6*b,.9,49,50),(6*b,.3,36,80),(3*b,.1,38,56),(5*b,.1,38,56)])]
-def front_porch():  # marimba, vibraphone and nylon guitar: mellow, woody
-    z=1.05
-    n=[(0,.24,'D4'),(.24,.24,'G4'),(.48,.42,'A4'),(z,1.4,'B4')]
-    return 3.5,[(MARIMBA,50,[(t,d,N(p),98) for t,d,p in n]+[(t,d,N(p)-12,84) for t,d,p in n]+chord(z,1,'G3 D4',84)),
-     (VIBES,80,[(t,d+.3,N(p),70) for t,d,p in n]+chord(z,1.9,'D4 G4',62)),
-     (GUITAR,60,chord(0,.46,'G2 D3 G3 B3',82,.014)+chord(.48,.5,'C3 E3 G3 D4',86,.014)+chord(z,2.0,'G2 D3 G3 B3 D4 G4',92,.022)),
-     (BASS,64,[(0,.44,N('G1'),94),(.48,.5,N('C2'),96),(z,1.6,N('G1'),104)])]
-ALL={'big-top':big_top,'curtain':curtain,'cafe':cafe,'front-porch':front_porch}
+PIZZ=45
+def hit(z,d,v,root='Bb'):   # full band landing on one chord, then stopping dead
+    return [(TRUMPET,58,chord(z,d,'D4 F4 Bb4',v)),(HORN,40,chord(z,d,'Bb3 D4',v)),(TROMB,84,chord(z,d,'Bb2 F3 Bb3',v)),
+     (TUBA,64,[(z,d,N('Bb1'),v+6)]),(TIMP,64,[(z,.9,N('Bb2'),v+4)])]
+def clock():        # tick, tock, tick, tock... BUM
+    g=.27; z=4*g
+    return 2.6,z,[(DRUMS,64,[(i*g,.1,76 if i%2==0 else 77,127) for i in range(4)]+[(z,.4,36,104),(z,.7,49,62)]),
+     (PIZZ,64,[(i*g,.2,N(p),127) for i,p in enumerate(['F4','D4','C4','A3'])]+[(i*g,.2,N(p)-12,120) for i,p in enumerate(['F4','D4','C4','A3'])])]+hit(z,.42,92)
+def two_bits():     # the oldest "that's all" in the book, for brass band
+    g=.21; T=[(0,'Bb4',1.7),(2,'F4',.8),(3,'F4',.8),(4,'G4',1.7),(6,'F4',1.7),(10,'A4',1.2)]
+    z=12*g; B=[(0,'Bb1'),(2,'F2'),(4,'Eb2'),(6,'F2'),(10,'F2')]; H=[(0,'D4 F4'),(2,'C4 Eb4'),(4,'Bb3 Eb4'),(6,'C4 Eb4'),(10,'C4 Eb4')]
+    band=hit(z,.34,88); band[0][2].extend((t*g,l*g*.85,N(p),116) for t,p,l in T); band[1][2].extend(x for t,p in H for x in chord(t*g,.2,p,104)); band[3][2].extend((t*g,.22,N(p),112) for t,p in B)
+    return 3.7,0,band+[(DRUMS,64,[(t*g,.1,38,60) for t in (0,2,4,6)]+[(10*g,.1,38,84),(z,.3,36,90),(z,.6,49,56)])]
+def wind_down():    # the band steps down the stairs and stops
+    g=.2; z=4*g+.1
+    band=hit(z,.5,104)
+    band[0]=(TRUMPET,58,[(i*g,.16,N(p),96) for i,p in enumerate(['Bb4','A4','G4','F4'])]+[(i*g,.16,N(p),84) for i,p in enumerate(['F4','F4','Eb4','C4'])]+chord(z,.5,'Bb3 D4 F4',102))
+    band[1][2].extend(x for i,p in enumerate(['Bb3 D4','C4','Bb3','A3']) for x in chord(i*g,.16,p,84))
+    band[3][2].extend((i*g,.17,N(p),96) for i,p in enumerate(['Bb2','F2','Eb2','F2']))
+    return 2.5,0,band+[(DRUMS,64,[(i*g,.1,38,66) for i in range(4)]+[(z,.3,36,104),(z,.5,49,58)])]
+def drum_roll():    # circus snare roll, then crash and stop
+    z=1.15; n=26
+    return 2.6,z,[(DRUMS,64,[(i*z/n,.05,38,int(34+58*(i/n)**1.3)+(5 if i%2 else 0)) for i in range(n)]+[(z,.3,38,112),(z,.3,36,108),(z,.8,49,84)])]+hit(z,.42,110)
+ALL={'clock':clock,'wind-down':wind_down,'drum-roll':drum_roll,'two-bits':two_bits}
 
 def make(item):
-    name,fn=item; dur,parts=fn(); rng=np.random.default_rng(3); T=mido.second2tick
+    name,fn=item; dur,lead,parts=fn(); rng=np.random.default_rng(3); T=mido.second2tick
     mid=mido.MidiFile(ticks_per_beat=960); chans=iter([0,1,2,3,4,5,6,7,8])
     for prog,pan,notes in parts:
         tr=mido.MidiTrack(); mid.tracks.append(tr); ch=9 if prog==DRUMS else next(chans); ev=[]
@@ -59,7 +55,7 @@ def make(item):
     _,x=wavfile.read(name+'.raw.wav'); x=x.T.astype(float)/32768; raw=np.abs(x).max()
     first=np.argmax(np.abs(x).max(0)>.004); x=x[:,max(0,first-60):][:,:int(dur*FS)]
     x=sosfilt(butter(2,55,'high',fs=FS,output='sos'),x)
-    n=int(.7*FS); x[:,-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2; x[:,:40]*=np.linspace(0,1,40)
+    n=int(.5*FS); x[:,-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2; x[:,:40]*=np.linspace(0,1,40)
     x/=np.abs(x).max()                               # soft limiter: louder without harshness
     g=1.9; x=np.where(np.abs(g*x)<.6,g*x,np.sign(x)*(.6+.36*np.tanh((np.abs(g*x)-.6)/.36))); x*=10**(-1/20)/np.abs(x).max()
     pcm=(x.T*32767).astype('<i2'); wavfile.write(name+'.wav',FS,pcm)
@@ -67,6 +63,6 @@ def make(item):
     b=bytes(e.encode(pcm.tobytes())+e.flush()); open(name+'.mp3','wb').write(b)
     m=x.mean(0); P=np.abs(np.fft.rfft(m))**2; F=np.fft.rfftfreq(len(m),1/FS); ph=sosfilt(butter(3,350,'high',fs=FS,output='sos'),m)
     r=lambda v:20*np.log10(np.sqrt((v[:int(2*FS)]**2).mean()))
-    return f"{name}: {m.size/FS:.1f}s {len(b)//1024}KB raw peak {raw:.2f} centre {(F*P).sum()/P.sum():.0f}Hz >3kHz {P[F>3000].sum()/P.sum()*100:.1f}% loud {r(m):.1f}dB small speaker {r(ph):.1f}dB end {np.abs(m[-50:]).max():.4f}"
+    return f"{name}: lands at {lead:.2f}s {m.size/FS:.1f}s {len(b)//1024}KB raw peak {raw:.2f} centre {(F*P).sum()/P.sum():.0f}Hz >3kHz {P[F>3000].sum()/P.sum()*100:.1f}% loud {r(m):.1f}dB small speaker {r(ph):.1f}dB end {np.abs(m[-50:]).max():.4f}"
 if __name__=='__main__':
     with ThreadPoolExecutor(4) as ex: print(*ex.map(make,ALL.items()),sep='\n')
