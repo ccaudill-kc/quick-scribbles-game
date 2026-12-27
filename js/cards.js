@@ -84,7 +84,7 @@ Things That Are Hot | Volcano, Sun, Campfire, Soup, Oven, Desert, Chili pepper, 
 Things That Open | Door, Umbrella, Book, Present, Can of beans, Jar of pickles, Treasure chest, Curtains, Envelope, Flower
 Things That Are Loud | Fire alarm, Crying baby, Rooster, Drum kit, Thunder, Lawn mower, Snoring, Fireworks, Doorbell, Chainsaw
 Mythical Creatures | Unicorn, Dragon, Mermaid, Fairy, Bigfoot, Loch Ness Monster, Medusa, Genie, Giant, Troll
-Water Everywhere | Waterfall, Fire hydrant, Water slide, Fountain, Squirt gun, Leaky faucet, Tidal wave, Water balloon, Sprinkler, Car wash
+At the Grocery Store | Shopping cart, Cash register, Milk carton, Egg carton, Paper bag, Receipt, Cereal box, Free sample, Checkout line, Coupon
 Circus Acts | Tightrope walker, Juggler, Human cannonball, Lion tamer, Trapeze artist, Fire breather, Strongman, Unicyclist, Stilt walker, Sword swallower
 At the Wedding | Bride, Groom, Wedding ring, Bouquet, Wedding cake, First dance, Best man, Flower girl, Veil, Honeymoon
 At the Movies | Popcorn, 3-D glasses, Movie ticket, Director's chair, Movie camera, Red carpet, Long line, Big screen, Candy, Crying at the end
