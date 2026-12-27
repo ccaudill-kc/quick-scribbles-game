@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import * as G from './game.js';
 import { openHub, joinHub, newCode, cleanCode, newId } from './net.js';
-import { readyJingle, playJingle } from './jingle.js';
+import { newRound, tick, timeUp, quiet } from './jingle.js';
 import { renderScreen, renderBar, screenOf, swap, ask } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,8 +51,8 @@ function showView(next) {
   ui.view = next; ui.busy = false; ui.error = '';
   deadline = performance.now() + next.msLeft;
   if (next.phase !== was?.phase) {
-    if (next.phase === 'ready' || next.phase === 'draw') readyJingle();
-    if (next.phase === 'stop' && was?.phase === 'draw') playJingle();
+    if (next.phase === 'ready' || next.phase === 'draw') newRound();
+    if (next.phase === 'stop' && was?.phase === 'draw') timeUp();
   }
   render();
 }
@@ -73,7 +73,7 @@ function paintClock() {
     const el = document.querySelector('[data-secs]');
     if (el) el.textContent = String(secs);
     document.body.classList.toggle('last-ten', secs <= 10);
-    if (ms === 0) playJingle();
+    tick(ms);
   }
 }
 (function loop() { paintClock(); requestAnimationFrame(loop); })();
@@ -157,7 +157,7 @@ const WHY = {
   full: () => 'This party is full.',
 };
 function giveUp(message, screen = ui.screen === 'reopening' ? 'join' : ui.screen) {
-  hub?.close(); link?.close();
+  hub?.close(); link?.close(); quiet();
   hub = link = game = null;
   Object.assign(ui, { view: null, busy: false, error: message, screen });
   document.body.classList.remove('last-ten');

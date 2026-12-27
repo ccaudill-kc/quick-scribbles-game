@@ -8,7 +8,7 @@ A 60-second drawing party game for the family. Everyone uses their own phone, ta
 2. Everyone else taps **Join a party** and enters the 4-letter access code and their name, or opens the invite link.
 3. The gamemaster picks a deck (Easy, Hard, Impossible, or Mix) and hits **Go!**
 4. Every phone shows a different card: one category, ten things to draw. You have 60 seconds. **No letters, numbers or symbols.**
-5. When the jingle plays and the screen says **Pencils down!**, take turns holding up your paper. The others see your category and shout guesses while you check your list. Say how many they got, and the gamemaster adds your points with **−** and **+**.
+5. The last 10 seconds tick down to a big hit from the band. When the screen says **Pencils down!**, take turns holding up your paper. The others see your category and shout guesses while you check your list. Say how many they got, and the gamemaster adds your points with **−** and **+**.
 6. The scores screen shows everyone's points. The gamemaster can fix any of them there, then start the next round or finish the game.
 
 ## Put it online
@@ -29,7 +29,7 @@ Open the address in Safari, tap **Share → Add to Home Screen → Add**. It app
 - **Put every phone on the same Wi-Fi.** Phones talk directly to each other, and that is where it works best. A phone on mobile data may not get through.
 - **Keep the gamemaster's phone open on the game.** It runs the party. The game keeps the screen awake where the phone allows it, and if the page is refreshed the party picks up where it left off.
 - **A dropped phone rejoins by itself.** If someone closes the page completely, they can rejoin with the same code and name and keep their points.
-- **Turn the volume up.** A short jingle marks the end of each round, and it is the only sound in the game. After refreshing the page, tap the screen once so your browser allows it.
+- **Turn the volume up.** The last 10 seconds of each round tick down to a big hit, and that is the only sound in the game. After refreshing the page, tap the screen once so your browser allows it.
 - **Cards don't repeat** until a deck runs out. The gamemaster's phone remembers used cards between parties.
 - Nothing is stored online. The free [PeerJS](https://peerjs.com) service introduces the phones to each other, and the game itself stays between them.
 
@@ -40,11 +40,11 @@ Open the address in Safari, tap **Share → Add to Home Screen → Add**. It app
 | Cards | `js/cards.js`, one card per line. Stick to things everyone 12 and over would know |
 | Round length, player limit, connection relay | `js/config.js` |
 | Colours and fonts | top of `css/style.css` |
-| End-of-round jingle | replace `sounds/pencils-down.mp3` |
+| Last-10-seconds sound | replace `sounds/pencils-down.mp3` (the final hit must land 10 seconds in) |
 | Rules and scoring | `js/game.js` |
 
 To play locally, run `npm start`. To test, run `npm install`, then `npm test` (cards and rules), `npm run test:layout` (every card readable on every screen size) and `npm run test:e2e` (whole games across several browsers).
 
 The project plan is in [docs/PLAN.md](docs/PLAN.md).
 
-Fonts: Ranchers and Signika (SIL Open Font License). Networking: PeerJS (MIT). Jingle instruments: MuseScore General soundfont (MIT). Licences sit beside the files. All cards were written for this project.
+Fonts: Ranchers and Signika (SIL Open Font License). Networking: PeerJS (MIT). Sound instruments: MuseScore General soundfont (MIT). Licences sit beside the files. All cards were written for this project.

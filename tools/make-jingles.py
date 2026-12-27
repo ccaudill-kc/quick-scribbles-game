@@ -1,4 +1,4 @@
-# Makes the end-of-round jingle choices from recorded instruments.
+# Makes the last-ten-seconds music from recorded instruments. The game plays sounds/pencils-down.mp3.
 # Needs: apt install fluidsynth musescore-general-soundfont; pip install mido numpy scipy lameenc
 # Instruments: MuseScore General soundfont (MIT licence). Melodies written for this game.
 import subprocess, sys, numpy as np, mido, lameenc
@@ -15,26 +15,16 @@ PIZZ=45
 def hit(z,d,v,root='Bb'):   # full band landing on one chord, then stopping dead
     return [(TRUMPET,58,chord(z,d,'D4 F4 Bb4',v)),(HORN,40,chord(z,d,'Bb3 D4',v)),(TROMB,84,chord(z,d,'Bb2 F3 Bb3',v)),
      (TUBA,64,[(z,d,N('Bb1'),v+6)]),(TIMP,64,[(z,.9,N('Bb2'),v+4)])]
-def clock():        # tick, tock, tick, tock... BUM
-    g=.27; z=4*g
-    return 2.6,z,[(DRUMS,64,[(i*g,.1,76 if i%2==0 else 77,127) for i in range(4)]+[(z,.4,36,104),(z,.7,49,62)]),
-     (PIZZ,64,[(i*g,.2,N(p),127) for i,p in enumerate(['F4','D4','C4','A3'])]+[(i*g,.2,N(p)-12,120) for i,p in enumerate(['F4','D4','C4','A3'])])]+hit(z,.42,92)
-def two_bits():     # the oldest "that's all" in the book, for brass band
-    g=.21; T=[(0,'Bb4',1.7),(2,'F4',.8),(3,'F4',.8),(4,'G4',1.7),(6,'F4',1.7),(10,'A4',1.2)]
-    z=12*g; B=[(0,'Bb1'),(2,'F2'),(4,'Eb2'),(6,'F2'),(10,'F2')]; H=[(0,'D4 F4'),(2,'C4 Eb4'),(4,'Bb3 Eb4'),(6,'C4 Eb4'),(10,'C4 Eb4')]
-    band=hit(z,.34,88); band[0][2].extend((t*g,l*g*.85,N(p),116) for t,p,l in T); band[1][2].extend(x for t,p in H for x in chord(t*g,.2,p,104)); band[3][2].extend((t*g,.22,N(p),112) for t,p in B)
-    return 3.7,0,band+[(DRUMS,64,[(t*g,.1,38,60) for t in (0,2,4,6)]+[(10*g,.1,38,84),(z,.3,36,90),(z,.6,49,56)])]
-def wind_down():    # the band steps down the stairs and stops
-    g=.2; z=4*g+.1
-    band=hit(z,.5,104)
-    band[0]=(TRUMPET,58,[(i*g,.16,N(p),96) for i,p in enumerate(['Bb4','A4','G4','F4'])]+[(i*g,.16,N(p),84) for i,p in enumerate(['F4','F4','Eb4','C4'])]+chord(z,.5,'Bb3 D4 F4',102))
-    band[1][2].extend(x for i,p in enumerate(['Bb3 D4','C4','Bb3','A3']) for x in chord(i*g,.16,p,84))
-    band[3][2].extend((i*g,.17,N(p),96) for i,p in enumerate(['Bb2','F2','Eb2','F2']))
-    return 2.5,0,band+[(DRUMS,64,[(i*g,.1,38,66) for i in range(4)]+[(z,.3,36,104),(z,.5,49,58)])]
-def drum_roll():    # circus snare roll, then crash and stop
-    z=1.15; n=26
-    return 2.6,z,[(DRUMS,64,[(i*z/n,.05,38,int(34+58*(i/n)**1.3)+(5 if i%2 else 0)) for i in range(n)]+[(z,.3,38,112),(z,.3,36,108),(z,.8,49,84)])]+hit(z,.42,110)
-ALL={'clock':clock,'wind-down':wind_down,'drum-roll':drum_roll,'two-bits':two_bits}
+def last_ten(speed_up=True):
+    """Ten seconds of ticking that grows louder, then the band lands on zero."""
+    beats=[0,1,2,3,4,5]+([5+i/2 for i in range(1,8)] if speed_up else [6,7,8])
+    ticks=[(t,.1,76 if i%2==0 else 77,int(66+44*t/9)) for i,t in enumerate(beats)]
+    run=[(9+i/4,N(p)) for i,p in enumerate(['F4','D4','C4','A3'])]      # plucked strings walk down to the hit
+    ticks+=[(t,.1,76 if i%2==0 else 77,127) for i,(t,_) in enumerate(run)]
+    z=10
+    return 11.5,z,[(DRUMS,64,ticks+[(z,.4,36,104),(z,.7,49,62)]),
+     (PIZZ,64,[(t,.2,p,127) for t,p in run]+[(t,.2,p-12,120) for t,p in run])]+hit(z,.42,92)
+ALL={'pencils-down':last_ten,'steady':lambda:last_ten(False)}
 
 def make(item):
     name,fn=item; dur,lead,parts=fn(); rng=np.random.default_rng(3); T=mido.second2tick
@@ -59,7 +49,7 @@ def make(item):
     x/=np.abs(x).max()                               # soft limiter: louder without harshness
     g=1.9; x=np.where(np.abs(g*x)<.6,g*x,np.sign(x)*(.6+.36*np.tanh((np.abs(g*x)-.6)/.36))); x*=10**(-1/20)/np.abs(x).max()
     pcm=(x.T*32767).astype('<i2'); wavfile.write(name+'.wav',FS,pcm)
-    e=lameenc.Encoder(); e.set_bit_rate(192); e.set_in_sample_rate(FS); e.set_channels(2); e.set_quality(2); e.silence()
+    e=lameenc.Encoder(); e.set_bit_rate(128); e.set_in_sample_rate(FS); e.set_channels(2); e.set_quality(2); e.silence()
     b=bytes(e.encode(pcm.tobytes())+e.flush()); open(name+'.mp3','wb').write(b)
     m=x.mean(0); P=np.abs(np.fft.rfft(m))**2; F=np.fft.rfftfreq(len(m),1/FS); ph=sosfilt(butter(3,350,'high',fs=FS,output='sos'),m)
     r=lambda v:20*np.log10(np.sqrt((v[:int(2*FS)]**2).mean()))

@@ -22,9 +22,11 @@ async function phone(name, width = 390, height = 844) {
     globalThis.QS_CONFIG = { roundSeconds: 12, readySeconds: 2, peer: { host: '127.0.0.1', port: 9123, path: '/', secure: false } };
   });
   await ctx.addInitScript(() => {
-    globalThis.rings = 0;
-    const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer.duration > 1) globalThis.rings++; return start.apply(this, a); };
+    // Note when each sound starts, and when "Pencils down!" shows.
+    const sounds = globalThis.sounds = [], { start, stop } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function (when, from) { sounds.push(this.note = { at: performance.now(), from, clock: +(document.querySelector('[data-secs]')?.textContent ?? 0) }); return start.call(this, when, from); };
+    AudioBufferSourceNode.prototype.stop = function () { this.note.cut = true; return stop.call(this); };
+    new MutationObserver(() => { if (document.querySelector('.s-stop')) globalThis.stopAt ??= performance.now(); }).observe(document, { childList: true, subtree: true });
   });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
@@ -39,7 +41,7 @@ const shot = async (p, n) => {
   if (wide > 0) problems.push(`${p.who} ${n}: page is ${wide}px too wide`);
   if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/${n}.png` }); }
 };
-const rings = (...phones) => Promise.all(phones.map((p) => p.evaluate(() => globalThis.rings)));
+const heard = (p) => p.evaluate(() => ({ sounds: globalThis.sounds, stopAt: globalThis.stopAt }));
 const step = (t) => console.log('ok -', t);
 
 async function host(name) {
@@ -101,11 +103,18 @@ async function fullGame() {
   step('everyone got a different card and the clocks agree');
 
   // The hardest case: the gamemaster's page reloads in the middle of a round.
-  await dad.reload(); await on('draw', dad);
+  await dad.reload(); await on('draw', dad); await dad.locator('.card h1').click();
   assert.equal(await dad.locator('.card h1').textContent(), cards[0]);
-  assert.deepEqual(await rings(mia, leo), [0, 0], 'silent while drawing');
   await on('stop', dad, mia, leo); await dad.waitForTimeout(300);
-  assert.deepEqual(await rings(mia, leo), [1, 1], 'jingle plays once on each phone');
+  for (const p of [dad, mia, leo]) {
+    const { sounds, stopAt } = await heard(p), last = sounds.at(-1);
+    assert.equal(sounds.filter((s) => !s.cut).length, 1, `${p.who}: one sound plays through`);
+    assert.ok(sounds.every((s) => s.clock <= 10), `${p.who}: silent until 10 seconds are left`);
+    if (p !== dad) assert.ok(sounds.length === 1 && last.from < 0.25, `${p.who}: hears all the ticking, unbroken: ${JSON.stringify(sounds)}`);
+    const off = last.at + (10 - last.from) * 1000 - stopAt;
+    assert.ok(Math.abs(off) < 500, `${p.who}: the hit lands on pencils down (${off.toFixed()}ms off)`);
+  }
+  step('the last 10 seconds tick down and the hit lands at zero, even on a phone that refreshed');
   await shot(mia, '10-stop');
   step('gamemaster refreshed mid-round, kept the same card, and every phone was back for pencils down');
 
@@ -148,8 +157,12 @@ async function mishaps() {
   step('someone arriving mid-round waits for the next card');
 
   await press(mum, "Everyone's finished"); await on('stop', mum, ana, ben, nana); await mum.waitForTimeout(300);
-  assert.deepEqual(await rings(mum, ana, ben, nana), [1, 1, 1, 1], 'ending early plays it once on every phone');
-  step('the jingle plays once on every phone when a round ends early');
+  for (const p of [mum, ana, ben, nana]) {
+    const { sounds } = await heard(p);
+    assert.equal(sounds.at(-1).from, 10, `${p.who}: goes straight to the hit`);
+    assert.equal(sounds.filter((s) => !s.cut).length, 1, `${p.who}: the ticking stopped`);
+  }
+  step('ending a round early stops the ticking and plays only the final hit');
   await press(mum, 'Start guessing');
   await press(mum, 'Next: Ana'); await ana.locator('.items li').first().waitFor();
   await ana.goto('about:blank');
