@@ -34,13 +34,7 @@ def count_in():
     parts+=[(TRUMPET,58,chord(z,.62,'F4 Bb4 D5',110)),(TRUMPET,74,chord(z,.62,'D4 F4',100))]
     parts[1][2].extend(chord(z,.62,'F3 Bb3 D4',106)); parts[2][2].extend(chord(z,.62,'Bb3 F4',100)); parts[3][2].append((z,.62,N('Bb1'),114)); parts[4][2].append((z,.9,N('Bb2'),114))
     return 4.4,z,parts
-def count_in_drums():
-    """The same count on woodblock and drums only, then the band on GO."""
-    n,z,parts=count_in()
-    parts=[(pr,pan,[x for x in notes if x[0]>=z or pr in(DRUMS,TIMP)]) for pr,pan,notes in parts]
-    parts[0][2].extend((i,.1,76,120) for i in range(3))
-    return n,z,parts
-ALL={'pencils-down':last_ten,'count-in':count_in,'count-in-drums':count_in_drums}
+ALL={'pencils-down':last_ten,'count-in':count_in}
 
 def make(item):
     name,fn=item; dur,lead,parts=fn(); rng=np.random.default_rng(3); T=mido.second2tick
