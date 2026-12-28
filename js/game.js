@@ -12,14 +12,15 @@ const newPlayer = (id, name) => ({
   card: null,     // card id for this round
 });
 
-export function createGame({ code, hostId, hostName, solo = false }) {
+// manages: the gamemaster runs the game without playing (the laptop version).
+export function createGame({ code, hostId, hostName, solo = false, manages = false }) {
   return {
-    code, hostId, solo, // solo: developer mode, one player and no connections
+    code, hostId, hostName: cleanName(hostName), manages, solo, // solo: developer mode, one player and no connections
     phase: 'lobby', // lobby, ready, draw, stop, guess, score, final
     round: 0,
     deck: 'easy',
     goal: CONFIG.goal, // points to win; 0 means no limit
-    players: [newPlayer(hostId, cleanName(hostName))],
+    players: manages ? [] : [newPlayer(hostId, cleanName(hostName))],
     order: [], turn: 0,
     endsAt: 0,
     used: [],
@@ -37,6 +38,7 @@ export function join(g, id, rawName) {
   const name = cleanName(rawName);
   if (!name) return { error: 'noname' };
   const same = g.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
+  if (g.manages && name.toLowerCase() === g.hostName.toLowerCase()) return { error: 'name' };
   if (same) {
     if (same.online) return { error: 'name' };
     // Same name, dropped earlier: give the seat and score back.
@@ -57,6 +59,7 @@ export function setOnline(g, id, online) {
 
 export function removePlayer(g, id) {
   if (id === g.hostId) return;
+  if (g.players.length === 1) { g.players = []; g.order = []; g.turn = 0; g.round = 0; g.phase = 'lobby'; return; } // nobody left to play
   const at = g.order.indexOf(id);
   g.players = g.players.filter((p) => p.id !== id);
   g.order = g.order.filter((x) => x !== id);
@@ -156,7 +159,7 @@ export function adjust(g, id, by) {
   p.gained += by;
 }
 
-export function finish(g) { if (g.phase === 'score') g.phase = 'final'; }
+export function finish(g) { if (g.phase === 'score' && g.players.length) g.phase = 'final'; }
 export function backToScores(g) { if (g.phase === 'final') g.phase = 'score'; }
 export function playAgain(g) {
   if (g.phase !== 'final') return;
@@ -168,7 +171,7 @@ export function playAgain(g) {
 /** What one player's phone is allowed to know. Answers never leave early. */
 export function viewFor(g, id, now) {
   const me = find(g, id);
-  const host = find(g, g.hostId);
+  const hostName = find(g, g.hostId)?.name ?? g.hostName;
   const show = (cardId) => {
     const { category, tier, items } = cardById(cardId);
     return { category, tier, items };
@@ -176,7 +179,7 @@ export function viewFor(g, id, now) {
   const view = {
     phase: g.phase, code: g.code, round: g.round, deck: g.deck,
     goal: g.goal ?? 0, race: raceState(g), solo: !!g.solo, needed: needed(g),
-    me: id, isHost: id === g.hostId, hostName: host.name,
+    me: id, isHost: id === g.hostId, hostName, manages: !!g.manages,
     msLeft: g.phase === 'ready' || g.phase === 'draw' ? Math.max(0, g.endsAt - now) : 0,
     players: g.players.map((p) => ({
       id: p.id, name: p.name, online: p.online, host: p.id === g.hostId,

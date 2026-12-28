@@ -13,6 +13,7 @@ export const CONFIG = {
   // that, they go through this relay instead. Its login is meant to be public.
   //   relay: { urls: ['turn:HOST:80', 'turns:HOST:443?transport=tcp'], username: '...', credential: '...' },
   relay: null,
+  lan: globalThis.QS_LAN ?? null, // filled in by server.mjs when a laptop runs the game
   peer: {},             // where the introduction service is; empty means PeerJS's free one
 
   ...globalThis.QS_CONFIG, // used by the automated tests

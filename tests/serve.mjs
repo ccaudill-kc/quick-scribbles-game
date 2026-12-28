@@ -1,4 +1,4 @@
-// Tiny static server for local play and tests: `npm start`, then open the address.
+// Tiny static server for the tests. To play from a laptop, use server.mjs instead.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, normalize, extname } from 'node:path';

@@ -2,7 +2,7 @@
 
 **Goal:** a family drawing game that runs free on GitHub Pages, with nothing to install and no accounts.
 
-**Critical path:** merge to `main` → make the repository public → turn on Pages → test on real phones → game night.
+**Critical path:** try the laptop version with two real phones → game night.
 
 | Phase | What it delivers | Owner | Depends on | Status |
 | --- | --- | --- | --- | --- |
@@ -10,9 +10,10 @@
 | 2. Parties | Access codes, joining, reconnecting | Claude | 1 | Done |
 | 3. Screens | Carnival design, timer, points | Claude | 1, 2 | Done |
 | 4. Testing | Automated full games | Claude | 1–3 | Done |
-| 5. Launch | Live web address | You | 4 | **Next** |
-| 6. Real-phone check | Proof it works in your house | You | 5 | Waiting on 5 |
-| 7. After game night | Changes based on how it played | Both | 6 | Ideas below |
+| 5. Launch | Live web address | You | 4 | Done |
+| 6. Laptop version | A laptop runs the game, so phones don't have to connect to each other | Claude | 4 | Done |
+| 7. Real-phone check | Proof it works in your house | You | 6 | **Next** |
+| 8. After game night | Changes based on how it played | Both | 7 | Ideas below |
 
 ## Phase 1: Rules and decks
 
@@ -54,28 +55,34 @@
 Do these in order. Each one blocks the next. Steps are in the [README](../README.md#put-it-online).
 
 - [x] Merge the finished branch into `main`
-- [ ] Make the repository public (**required on GitHub's free plan**)
-- [ ] Turn on GitHub Pages from `main`
+- [x] Make the repository public (**required on GitHub's free plan**)
+- [x] Turn on GitHub Pages from `main`
 - [ ] Open the address and save it to each phone's home screen
 
-## Phase 6: Real-phone check
+## Phase 6: Laptop version
 
-**Do this before game night.** The automated tests use a stand-in for the public PeerJS service, so this is the first run through the real one.
+Added because two devices on the same Wi-Fi found the party but couldn't link to each other.
 
-- [ ] Two phones on the same Wi-Fi: start, join, play one round
+- [x] One command starts it; the laptop is the gamemaster and doesn't play
+- [x] Players join by QR code, or by address and access code
+- [x] Tested with a full game, including a Wi-Fi drop and a laptop refresh
+
+## Phase 7: Real-phone check
+
+**Do this before game night.** Real phones, the router and the laptop's firewall can't be tested automatically.
+
+- [ ] Start the laptop version, join from two phones, play one round
 - [ ] At least one iPhone and one Android, if the family has both
 - [ ] Every device counts in together with 3, 2, 1, GO!
 - [ ] The gamemaster's device ticks through the last 10 seconds and lands the hit at zero, even an iPhone switched to silent, and is loud enough for the room
 - [ ] Lock a player's phone for 20 seconds, unlock it, check that it rejoins
 - [ ] Refresh the gamemaster's page during a round
-- [ ] Optional: try one phone on mobile data. If it can't connect, note the code in the error message
 
-## Phase 7: After game night
+## Phase 8: After game night
 
 Pick from these once you've played:
 
 - [ ] A deck per player, so kids draw Easy while adults draw Impossible
-- [ ] A QR code in the lobby
 - [ ] Family cards: inside jokes, relatives, places you've been
 - [ ] A guessing timer, if turns run long
 
@@ -83,6 +90,8 @@ Pick from these once you've played:
 
 | Risk | Effect | What covers it |
 | --- | --- | --- |
-| The free PeerJS service is down | No new players can join; a game in progress carries on | Retries by itself. If it happens often, `js/config.js` can point to another server |
-| A network blocks phones from linking directly | They can't join, even on the same Wi-Fi | A backup relay (`relay` in `js/config.js`) |
+| The laptop's firewall or the router blocks phones | Phones can't open the laptop's page | Allow incoming connections, avoid guest Wi-Fi, or use a phone's hotspot |
+| The laptop sleeps | The game pauses for everyone | Keep it plugged in with the lid open |
+| Website version: the free PeerJS service is down | No new players can join; a game in progress carries on | Retries by itself. If it happens often, `js/config.js` can point to another server |
+| Website version: a network blocks phones from linking directly | They can't join, even on the same Wi-Fi | Use the laptop version, or add a relay (`relay` in `js/config.js`) |
 | The gamemaster's phone locks or runs out of battery | The game pauses for everyone | Screen stays awake, party resumes on reopening. Plug that phone in |

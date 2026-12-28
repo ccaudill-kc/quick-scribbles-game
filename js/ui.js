@@ -49,8 +49,9 @@ function home(ui, act) {
     h('div', { class: 'doodles' }, DOODLES.map((d) => svg(d))),
     h('p', { class: 'lead' }, h('span', {}, 'Ten things to draw.'), ' ', h('span', {}, 'One minute. No letters allowed.')),
     h('div', { class: 'stack' },
-      button('Start a party', () => act.go('start'), 'big', { 'data-k': 'start' }),
-      button('Join a party', () => act.go('join'), 'big plain', { 'data-k': 'join' })),
+      // On a laptop-run game, the laptop starts the party and everything else joins it.
+      CONFIG.lan?.host !== false && button('Start a party', () => act.go('start'), 'big', { 'data-k': 'start' }),
+      !CONFIG.lan?.host && button('Join a party', () => act.go('join'), CONFIG.lan ? 'big' : 'big plain', { 'data-k': 'join' })),
     button('How to play', act.rules, 'link', { 'data-k': 'howto' }),
   ];
 }
@@ -112,21 +113,35 @@ const waiting = (text) => h('p', { class: 'waiting' }, text);
 const tierTag = (t) => h('span', { class: `tier ${t}` }, DECK_NAMES[t]);
 
 /* ---------- party screens ---------- */
+let drawQr = null;
+export const useQr = (fn) => { drawQr = fn; };
+const lanUrl = () => CONFIG.lan?.urls[0];
+/** The laptop's way in: scan it, or type the address and code. */
+const doorway = (v) => h('section', { class: 'admit door' },
+  drawQr && lanUrl() && svg(drawQr(`${lanUrl()}#${v.code}`), 'qr'),
+  h('div', {},
+    lanUrl()
+      ? [h('p', {}, 'On the same Wi-Fi, scan this or open'), h('p', { class: 'address' }, lanUrl().replace(/^http:..|.$/g, ''))]
+      : h('p', {}, 'This laptop isn’t on Wi-Fi. Connect it, then refresh this page.'),
+    h('p', {}, 'Access code'), h('h1', { class: 'code', tabindex: -1, 'aria-label': `Access code ${[...v.code].join(' ')}` }, v.code)));
+
 function lobby(v, act) {
   const here = v.players.filter((p) => p.online).length;
   const short = v.needed - here;
   return [
     v.solo ? h('section', { class: 'admit' },
       h('h1', { class: 'title', tabindex: -1 }, 'Developer mode'), h('p', {}, 'Just you, playing as gamemaster. Nobody else can join.'))
+    : v.manages && v.isHost ? doorway(v)
     : h('section', { class: 'admit' },
       h('p', {}, 'Access code'), h('h1', { class: 'code', tabindex: -1, 'aria-label': `Access code ${[...v.code].join(' ')}` }, v.code),
       button('Invite players', act.invite, 'small plain', { 'data-k': 'invite' })),
-    h('h2', {}, `${s(here, 'player')} here`),
-    h('ul', { class: 'tickets two' }, v.players.map((p) => ticket(p, v, p.host && 'Gamemaster', v.isHost && !p.host && removeBtn(p, act)))),
+    h('section', { class: 'crowd' }, h('h2', {}, `${s(here, 'player')} here`),
+      h('ul', { class: 'tickets two' }, v.players.map((p) => ticket(p, v, p.host && 'Gamemaster', v.isHost && !p.host && removeBtn(p, act)))),
+      v.manages && v.isHost && h('p', {}, 'You run the game and don’t get a card.')),
     v.isHost
       ? [deckPicker(v, act), goalPicker(v, act), h('div', { class: 'stack' },
         button('Go!', () => act.host_('go'), 'go', { disabled: short > 0, 'data-k': 'go' }),
-        short > 0 && waiting('You need at least one more player.'))]
+        short > 0 && waiting(`You need at least ${short === 1 ? 'one more player' : `${short} players`}.`))]
       : waiting(`${DECK_NAMES[v.deck]} deck. ${goalLine(v)} Waiting for ${v.hostName} to hit Go.`),
   ];
 }
@@ -147,6 +162,11 @@ const sittingOut = (v, title) => [
 
 const itemList = (items) => h('ol', { class: 'items' }, items.map((i) => h('li', {}, i)));
 
+const desk = (v) => h('section', { class: 'paper card watch' },
+  h('header', {}, h('h1', { tabindex: -1 }, 'Everyone is drawing')),
+  h('p', { class: 'clock', role: 'timer', 'data-secs': '' }),
+  h('p', { class: 'rule' }, 'No letters, numbers or symbols'));
+
 function draw(v, act) {
   return [
     h('div', { class: 'booth' }, tower(),
@@ -155,6 +175,7 @@ function draw(v, act) {
           h('header', {}, h('h1', { tabindex: -1 }, v.card.category), tierTag(v.card.tier)),
           itemList(v.card.items),
           h('p', { class: 'rule' }, 'No letters, numbers or symbols'))
+        : v.manages && v.isHost ? desk(v)
         : h('section', { class: 'paper card' }, sittingOut(v, 'Round in progress'))),
     v.isHost && button("Everyone's finished", () => act.host_('stop'), 'link', { 'data-k': 'stop' }),
   ];
@@ -180,6 +201,7 @@ function guess(v, act) {
     ? `Count how many they guess${v.isHost ? '.' : `, then tell ${v.hostName}.`}`
     : spot.answers
       ? `${spot.name}'s phone dropped out, so here is their list.`
+      : v.manages && v.isHost ? `${spot.name} has the list. Add a point for each right guess.`
       : `Shout out what you see! ${spot.name} has the list.`;
   return [
     h('p', { class: 'turn' }, mine ? 'Your turn. Hold up your paper!' : `What did ${spot.name} draw?`),
@@ -194,7 +216,7 @@ function guess(v, act) {
           spot.turn > 0 && button('Back', () => act.host_('prev'), 'plain', { 'data-k': 'prev' }),
           button(spot.next ? `Next: ${spot.next}` : 'See the scores', () => act.host_('next'), 'grow', { 'data-k': 'next' })))
       : [h('p', { class: 'tally', 'aria-live': 'polite' }, h('b', {}, String(spot.gained)), ` ${spot.gained === 1 ? 'point' : 'points'} this round`),
-        waiting(spot.next ? `${spot.next === v.players.find((p) => p.id === v.me).name ? 'You are' : `${spot.next} is`} up next.` : 'Last one this round.')],
+        waiting(spot.next ? `${spot.next === v.players.find((p) => p.id === v.me)?.name ? 'You are' : `${spot.next} is`} up next.` : 'Last one this round.')],
   ];
 }
 
@@ -213,7 +235,7 @@ function score(v, act) {
     h('h1', { class: 'title', tabindex: -1 }, `Round ${v.round} scores`),
     v.isHost
       ? h('p', { class: 'lead' }, `${v.goal ? goalLine(v) : ''} Use − and + to fix anyone’s points.`.trim())
-      : h('p', { class: 'mine' }, h('b', {}, String(me.total)), me.total === 1 ? ' point' : ' points'),
+      : h('p', { class: 'mine' }, h('b', {}, String(me?.total ?? 0)), me?.total === 1 ? ' point' : ' points'),
     news && h('p', { class: 'news', role: 'status' }, news),
     // The gamemaster's list keeps its order so rows never move under a thumb.
     h('ul', { class: 'tickets' }, (v.isHost ? v.players : ranked(v)).map((p) => ticket(p, v,
@@ -270,7 +292,7 @@ export function renderBar(v, act) {
   const me = v.players.find((p) => p.id === v.me);
   return [
     h('span', { class: 'chip' }, v.solo ? 'DEV' : v.code),
-    h('span', { class: 'mypts' }, h('b', {}, me.name), ' ', h('span', {}, s(me.total, 'point'))),
+    h('span', { class: 'mypts' }, h('b', {}, me?.name ?? v.hostName), me && ' ', me && h('span', {}, s(me.total, 'point'))),
     h('button', { type: 'button', class: 'exit', 'data-k': 'exit', onclick: act.leaveAsk }, 'Leave'),
     info,
   ];
@@ -284,7 +306,7 @@ export function swap(root, nodes) {
 }
 
 const RULES = (goal) => [
-  ['Get ready', 'Grab paper, a pencil and a phone, tablet or laptop. One person starts the party as gamemaster, and the rest join with the code. The gamemaster plays too.'],
+  ['Get ready', 'Grab paper, a pencil and a phone, tablet or laptop. One person starts the party as gamemaster, and the rest join with the code. ' + (CONFIG.lan ? 'The gamemaster runs the game and doesn’t draw.' : 'The gamemaster plays too.')],
   ['Get your card', 'After 3, 2, 1, GO, everyone gets a different category with ten things to draw. Keep your list secret.'],
   [`Draw for ${CONFIG.roundSeconds} seconds`, 'No letters, numbers or symbols. The last 10 seconds tick, and the big hit means pencils down.'],
   ['Guess', 'Take turns holding up your paper. The others see your category and shout out guesses.'],

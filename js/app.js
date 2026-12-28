@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import * as G from './game.js';
 import { openHub, joinHub, newCode, cleanCode, newId } from './net.js';
 import { countIn, lastTen, useSound } from './jingle.js';
-import { renderScreen, renderBar, screenOf, swap, ask, showRules, hideRules } from './ui.js';
+import { renderScreen, renderBar, screenOf, swap, ask, showRules, hideRules, useQr } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = { screen: 'home', view: null, busy: false, error: '', form: { name: '', code: '' } };
@@ -34,6 +34,7 @@ function render() {
   swap(app, renderScreen(ui, act));
   app.firstChild.classList.toggle('enter', changed);
   document.body.dataset.screen = name;
+  document.body.classList.toggle('desk', !!(ui.view?.manages && ui.view.isHost)); // the laptop's control desk
   swap($('bar'), renderBar(ui.view, act));
   if (changed) {
     shown = name;
@@ -78,8 +79,7 @@ function paintClock() {
   } else {
     const climb = 1 - (calm.matches ? secs * 1000 : ms) / (CONFIG.roundSeconds * 1000);
     document.querySelector('[data-puck]')?.style.setProperty('--climb', Math.min(1, Math.max(0, climb)));
-    const el = document.querySelector('[data-secs]');
-    if (el) el.textContent = String(secs);
+    for (const el of document.querySelectorAll('[data-secs]')) el.textContent = String(secs);
     document.body.classList.toggle('last-ten', secs <= 10);
     lastTen.follow(ms);
   }
@@ -160,7 +160,7 @@ const HOST_MOVES = {
 const WHY = {
   nocode: () => `No party is using the code ${ui.form.code}. Check it with your gamemaster.`,
   blocked: (detail) => `Found the party but couldn’t connect. Try again, or try another network. (${detail})`,
-  offline: () => 'Can’t reach the party service. Check your internet and try again.',
+  offline: () => (CONFIG.lan ? 'Can’t reach the gamemaster’s laptop. Check you’re on the same Wi-Fi and try again.' : 'Can’t reach the party service. Check your internet and try again.'),
   closed: () => 'The connection dropped. Try again.',
   name: () => `Someone called ${ui.form.name} is already playing. Pick another name.`,
   noname: () => 'Type your name to join.',
@@ -182,7 +182,7 @@ function connect(resumed) {
     status(st) {
       if (link !== mine && mine) return;
       if (st === 'connected') banner('');
-      if (st === 'lost') banner('Lost touch with the gamemaster’s phone. Reconnecting…');
+      if (st === 'lost') banner('Lost touch with the gamemaster. Reconnecting…');
     },
     failed(why, detail) {
       if (link !== mine) return;
@@ -209,10 +209,10 @@ const act = {
   host() {
     ui.form.name = G.cleanName(ui.form.name);
     if (!ui.form.name) { ui.error = 'Type your name to start.'; render(); return; }
-    store.set('qs-name', ui.form.name);
+    if (!CONFIG.lan) store.set('qs-name', ui.form.name);
     ui.busy = true; ui.error = ''; render();
     token = newId();
-    game = G.createGame({ code: newCode(), hostId: newId(), hostName: ui.form.name });
+    game = G.createGame({ code: newCode(), hostId: newId(), hostName: ui.form.name, manages: !!CONFIG.lan });
     const used = store.get('qs-used');
     if (Array.isArray(used)) game.used = used;
     useSound(true);
@@ -301,11 +301,26 @@ async function stayAwake() {
   } catch { wake = null; }
 }
 addEventListener('pointerdown', stayAwake);
+// Browsers only offer that on https pages, and a laptop-run game isn't one. There, a
+// tiny silent video does the job on phones. If it can't, the phone catches up when woken.
+if (CONFIG.lan && !navigator.wakeLock) {
+  const video = document.createElement('video');
+  Object.assign(video, { playsInline: true, className: 'awake', ariaHidden: 'true' });
+  video.setAttribute('playsinline', '');
+  // Restart by hand: phones ignore videos that loop by themselves.
+  video.addEventListener('timeupdate', () => { if (video.currentTime > 15) video.currentTime = 0; });
+  fetch('sounds/awake.mp4').then((r) => r.blob()).then((b) => { video.src = URL.createObjectURL(b.slice(0, b.size, 'video/mp4')); document.body.append(video); }).catch(() => {});
+  addEventListener('click', () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* leave their music alone where we can */ }
+    if (ui.view || ui.busy) video.play().catch(() => {});
+  });
+}
 document.addEventListener('visibilitychange', stayAwake);
 
 /* ---------- start-up ---------- */
 function boot() {
-  ui.form.name = store.get('qs-name') ?? '';
+  ui.form.name = CONFIG.lan?.host ? 'Gamemaster' : store.get('qs-name') ?? '';
+  if (CONFIG.lan?.host) import('./qr.js').then((m) => { useQr(m.qrSvg); render(); });
   const invited = cleanCode(location.hash);
   const saved = store.get('qs-session');
   const fresh = saved && Date.now() - saved.at < CONFIG.resumeHours * 3600e3;

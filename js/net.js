@@ -2,8 +2,9 @@
 // connects straight to it over WebRTC. PeerJS's public service only introduces
 // the phones to each other; no game data is stored anywhere online.
 import { CONFIG } from './config.js';
+import { LanPeer } from './lan.js';
 
-const { Peer } = globalThis;
+const Peer = CONFIG.lan ? LanPeer : globalThis.Peer;
 const PREFIX = 'quick-scribbles-party-';
 const BEAT_MS = 3000;    // how often the hub says "still here"
 const SILENT_MS = 11000; // no word for this long means the link is dead
