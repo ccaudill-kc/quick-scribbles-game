@@ -1,6 +1,7 @@
 // Draws each screen. No game logic lives here: screens read a `view` and call `act`.
 import { DECK_NAMES } from './cards.js';
 import { CONFIG } from './config.js';
+import { cleanCode } from './net.js';
 
 /** Tiny element builder. Text always goes in as text, never as HTML. */
 export function h(tag, props = {}, ...kids) {
@@ -76,7 +77,7 @@ const joinScreen = (ui, act) => form(ui, act, {
   title: 'Join a party',
   fields: [
     h('label', { class: 'field code-field' }, 'Access code',
-      h('input', { name: 'code', 'data-k': 'code', maxlength: 4, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'next', required: true, value: ui.form.code, oninput: (e) => { e.target.value = ui.form.code = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); settle(ui); } })),
+      h('input', { name: 'code', 'data-k': 'code', maxlength: 5, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'next', required: true, value: ui.form.code, oninput: (e) => { e.target.value = ui.form.code = cleanCode(e.target.value); settle(ui); } })),
     nameField(ui)],
   submit: 'Join the party', busy: 'Joining…', onsubmit: act.join,
 });
@@ -113,9 +114,11 @@ const tierTag = (t) => h('span', { class: `tier ${t}` }, DECK_NAMES[t]);
 /* ---------- party screens ---------- */
 function lobby(v, act) {
   const here = v.players.filter((p) => p.online).length;
-  const short = CONFIG.minPlayers - here;
+  const short = v.needed - here;
   return [
-    h('section', { class: 'admit' },
+    v.solo ? h('section', { class: 'admit' },
+      h('h1', { class: 'title', tabindex: -1 }, 'Developer mode'), h('p', {}, 'Just you, playing as gamemaster. Nobody else can join.'))
+    : h('section', { class: 'admit' },
       h('p', {}, 'Access code'), h('h1', { class: 'code', tabindex: -1, 'aria-label': `Access code ${[...v.code].join(' ')}` }, v.code),
       button('Invite players', act.invite, 'small plain', { 'data-k': 'invite' })),
     h('h2', {}, `${s(here, 'player')} here`),
@@ -200,7 +203,7 @@ const ranked = (v) => [...v.players].sort((a, b) => b.total - a.total);
 
 function score(v, act) {
   const me = v.players.find((p) => p.id === v.me);
-  const enough = v.players.filter((p) => p.online).length >= CONFIG.minPlayers;
+  const enough = v.players.filter((p) => p.online).length >= v.needed;
   const [first] = ranked(v), ahead = v.players.filter((p) => p.total === first.total).map((p) => p.name);
   const news = v.race === 'won' ? `${first.name} reached ${v.goal}!`
     : v.race === 'tied' ? `${names(ahead)} are tied at ${first.total}. Play a tiebreaker!` : null;
@@ -231,7 +234,7 @@ function score(v, act) {
 function final(v, act) {
   const list = ranked(v), top = list[0].total;
   const winners = list.filter((p) => p.total === top).map((p) => p.name);
-  const headline = winners.length === list.length ? "It's a tie all round!" : winners.length > 1 ? `${names(winners)} tie!` : `${winners[0]} wins!`;
+  const headline = list.length > 1 && winners.length === list.length ? "It's a tie all round!" : winners.length > 1 ? `${names(winners)} tie!` : `${winners[0]} wins!`;
   return [
     h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 22 }, (_, i) =>
       h('i', { style: `--x:${(i * 37) % 100}%;--d:${(i * 53) % 90 / 100}s;--r:${(i * 71) % 360}deg` }))),
@@ -266,7 +269,7 @@ export function renderBar(v, act) {
   if (!v) return [info];
   const me = v.players.find((p) => p.id === v.me);
   return [
-    h('span', { class: 'chip' }, v.code),
+    h('span', { class: 'chip' }, v.solo ? 'DEV' : v.code),
     h('span', { class: 'mypts' }, h('b', {}, me.name), ' ', h('span', {}, s(me.total, 'point'))),
     h('button', { type: 'button', class: 'exit', 'data-k': 'exit', onclick: act.leaveAsk }, 'Leave'),
     info,

@@ -6,6 +6,7 @@ export const CONFIG = {
   goal: 30,             // points to win, until the gamemaster changes it in the lobby
   maxPlayers: 12,
   minPlayers: 2,
+  soloCode: 'JESUS',    // typed as an access code, opens a one-player test game
   resumeHours: 4,       // how long a phone remembers its party after a refresh
 
   // Connection settings. Empty means PeerJS's free public service, which needs

@@ -26,7 +26,7 @@ await Promise.all(SIZES.map(async ([width, height]) => {
     const players = ['Dad', 'WWWWWWWWWWWWWW', 'Grandma Louise'].map((name, i) => ({ id: `p${i}`, name, online: true, host: i === 0, total: 128, gained: 10 }));
     let race = 'open';
     globalThis.show = (phase, card, isHost, mine) => {
-      const view = { phase, code: 'WMXW', round: 12, deck: 'mix', goal: 200, race, me: isHost ? 'p0' : 'p1', isHost, hostName: isHost ? 'Dad' : 'WWWWWWWWWWWWWW', msLeft: 60000, players,
+      const view = { phase, code: 'WMXW', round: 12, deck: 'mix', goal: 200, race, needed: 2, me: isHost ? 'p0' : 'p1', isHost, hostName: isHost ? 'Dad' : 'WWWWWWWWWWWWWW', msLeft: 60000, players,
         card, spot: { ...players[1], id: mine ? (isHost ? 'p0' : 'p1') : 'p2', category: card.category, tier: card.tier, answers: mine ? card.items : null, turn: 1, turns: 3, next: 'WWWWWWWWWWWWWW' } };
       document.body.dataset.screen = phase; bar.hidden = false;
       bar.replaceChildren(...renderBar(view, act));

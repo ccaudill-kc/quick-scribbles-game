@@ -228,8 +228,30 @@ async function mishaps() {
   step('closing the party lets everyone go');
 }
 
+async function developer() {
+  const p = await phone('Dev');
+  await p.goto(site.url); await press(p, 'Join a party');
+  const code = p.getByLabel('Access code');
+  await code.pressSequentially('bcdfg'); assert.equal(await code.inputValue(), 'BCDF', 'ordinary codes stop at 4 letters');
+  await code.fill(''); await code.pressSequentially('jesus'); assert.equal(await code.inputValue(), 'JESUS'); await shot(p, '30-dev-join');
+  await press(p, 'Join the party'); await p.getByText('Developer mode').waitFor(); await shot(p, '31-dev-lobby');
+  assert.equal(await p.getByRole('button', { name: 'Invite players' }).count(), 0);
+  for (let i = 0; i < 5; i++) await press(p, 'Lower the goal by 5');
+  await press(p, 'Go!'); await on('draw', p);
+  await p.reload(); await on('draw', p);
+  await press(p, "Everyone's finished"); await press(p, 'Start guessing');
+  assert.equal(await p.locator('.items li').count(), 10);
+  for (let i = 0; i < 5; i++) await press(p, 'Give Tester a point');
+  await press(p, 'See the scores'); await press(p, 'Crown the winner');
+  await p.getByText('Tester wins!').waitFor(); await press(p, 'Replay with party'); await on('lobby', p);
+  assert.equal(await p.evaluate(() => localStorage.getItem('qs-used')), null, 'test games leave the family cards alone');
+  await p.locator('#bar').getByRole('button', { name: 'Leave' }).click();
+  await p.locator('#ask').getByRole('button', { name: 'Leave' }).click(); await on('home', p);
+  step('developer mode plays a whole game alone, survives a refresh, and leaves cleanly');
+}
+
 try {
-  const results = await Promise.allSettled([fullGame(), mishaps()]);
+  const results = await Promise.allSettled([fullGame(), mishaps(), developer()]);
   for (const r of results) if (r.status === 'rejected') problems.push(r.reason.stack.split('\n').slice(0, 12).join('\n'));
   if (problems.length) {
     console.error('\nFAILED\n' + problems.join('\n'));

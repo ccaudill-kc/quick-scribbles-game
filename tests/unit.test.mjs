@@ -142,6 +142,16 @@ test('points goal: set in the lobby, checked after everyone has had a turn, ties
   delete g.goal; assert.equal(G.viewFor(g, 'h', 0).goal, 0, 'a party saved before goals existed still opens');
 });
 
+test('developer mode needs one player; a normal party still needs two', () => {
+  const alone = (solo) => G.createGame({ code: 'X', hostId: 'h', hostName: 'Host', solo });
+  assert.equal(G.deal(alone(false), 0), false);
+  const g = alone(true);
+  toGuess(g);
+  assert.equal(G.viewFor(g, 'h', 0).spot.answers.length, 10);
+  G.nextTurn(g); assert.equal(g.phase, 'score');
+  assert.ok(G.deal(g, 0));
+});
+
 test('finish, correct a score, play again', () => {
   const g = party(2);
   toGuess(g); G.adjust(g, 'h', 1); G.nextTurn(g); G.nextTurn(g);

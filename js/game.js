@@ -12,9 +12,9 @@ const newPlayer = (id, name) => ({
   card: null,     // card id for this round
 });
 
-export function createGame({ code, hostId, hostName }) {
+export function createGame({ code, hostId, hostName, solo = false }) {
   return {
-    code, hostId,
+    code, hostId, solo, // solo: developer mode, one player and no connections
     phase: 'lobby', // lobby, ready, draw, stop, guess, score, final
     round: 0,
     deck: 'easy',
@@ -27,6 +27,7 @@ export function createGame({ code, hostId, hostName }) {
 }
 
 const find = (g, id) => g.players.find((p) => p.id === id);
+export const needed = (g) => (g.solo ? 1 : CONFIG.minPlayers);
 export const total = (p) => p.base + p.gained;
 
 /** Seat a player, or return them to the seat they had. Returns { ok } or { error }. */
@@ -93,7 +94,7 @@ function shuffle(list, rng) {
 /** "Go": bank last round's points, deal everyone a card, start the 3, 2, 1, GO. */
 export function deal(g, now, rng = Math.random) {
   const seated = g.players.filter((p) => p.online);
-  if (!BETWEEN_ROUNDS.includes(g.phase) || seated.length < CONFIG.minPlayers) return false;
+  if (!BETWEEN_ROUNDS.includes(g.phase) || seated.length < needed(g)) return false;
 
   const deck = cardsIn(g.deck);
   let pool = shuffle(deck.filter((c) => !g.used.includes(c.id)), rng);
@@ -174,7 +175,7 @@ export function viewFor(g, id, now) {
   };
   const view = {
     phase: g.phase, code: g.code, round: g.round, deck: g.deck,
-    goal: g.goal ?? 0, race: raceState(g),
+    goal: g.goal ?? 0, race: raceState(g), solo: !!g.solo, needed: needed(g),
     me: id, isHost: id === g.hostId, hostName: host.name,
     msLeft: g.phase === 'ready' || g.phase === 'draw' ? Math.max(0, g.endsAt - now) : 0,
     players: g.players.map((p) => ({

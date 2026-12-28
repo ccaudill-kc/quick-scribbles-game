@@ -20,7 +20,7 @@ const store = {
 };
 function remember() {
   // Keep track of used cards between parties, so next weekend starts fresh.
-  if (game) store.set('qs-used', game.used);
+  if (game && !game.solo) store.set('qs-used', game.used); // test games don't use up the family's cards
   store.set('qs-session', game
   ? { role: 'host', game, token, at: Date.now() }
   : { role: 'guest', code: ui.form.code, name: ui.form.name, id: ui.playerId, at: Date.now() });
@@ -118,6 +118,7 @@ function fromGuest(seat, msg) {
 function runParty(resumed) {
   hub?.close();
   seats = new Map();
+  if (game.solo) { publish(); return; }
   hub = openHub(game.code, token, {
     open() { ui.busy = false; publish(); },
     codeTaken() {
@@ -218,9 +219,16 @@ const act = {
     runParty(false);
   },
 
+  solo() {
+    game = G.createGame({ code: CONFIG.soloCode, hostId: newId(), hostName: ui.form.name || 'Tester', solo: true });
+    useSound(true);
+    runParty(false);
+  },
+
   join() {
     ui.form.name = G.cleanName(ui.form.name);
     ui.form.code = cleanCode(ui.form.code);
+    if (ui.form.code === CONFIG.soloCode) { act.solo(); return; }
     if (ui.form.code.length !== 4) ui.error = 'The access code is 4 letters.';
     else if (!ui.form.name) ui.error = WHY.noname();
     else ui.error = '';
@@ -257,7 +265,9 @@ const act = {
   },
 
   async leaveAsk() {
-    const ok = game
+    const ok = game?.solo
+      ? await ask('Leave developer mode?', 'This ends your test game.', 'Leave')
+      : game
       ? await ask('Close the party?', 'You’re the gamemaster, so this ends the game for everyone.', 'Close it')
       : await ask('Leave the party?', 'You can come back with the same code and name.', 'Leave');
     if (ok) act.leave();

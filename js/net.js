@@ -13,7 +13,10 @@ const CONNECT_MS = 13000;
 const LETTERS = 'BCDFGHJKLMNPRSTWXZ';
 export const newCode = () =>
   Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => LETTERS[n % LETTERS.length]).join('');
-export const cleanCode = (s) => String(s ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+export const cleanCode = (s) => {
+  const letters = String(s ?? '').toUpperCase().replace(/[^A-Z]/g, '');
+  return letters.startsWith(CONFIG.soloCode) ? CONFIG.soloCode : letters.slice(0, 4);
+};
 export const newId = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 
