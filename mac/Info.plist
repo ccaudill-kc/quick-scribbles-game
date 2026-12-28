@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Quick Scribbles</string>
+  <key>CFBundleDisplayName</key><string>Quick Scribbles</string>
+  <key>CFBundleIdentifier</key><string>io.github.ccaudill-kc.quick-scribbles</string>
+  <key>CFBundleVersion</key><string>1.0</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleExecutable</key><string>quick-scribbles</string>
+  <key>CFBundleIconFile</key><string>app</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <!-- Run as this Mac's own type, so it never asks for Rosetta. -->
+  <key>LSArchitecturePriority</key><array><string>arm64</string><string>x86_64</string></array>
+  <!-- It only starts the server and opens the browser, so no Dock icon of its own while running. -->
+  <key>LSUIElement</key><true/>
+</dict>
+</plist>

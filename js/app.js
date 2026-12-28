@@ -35,7 +35,7 @@ function render() {
   app.firstChild.classList.toggle('enter', changed);
   document.body.dataset.screen = name;
   document.body.classList.toggle('desk', !!(ui.view?.manages && ui.view.isHost)); // the laptop's control desk
-  swap($('bar'), renderBar(ui.view, act));
+  swap($('bar'), name === 'stopped' ? [] : renderBar(ui.view, act));
   if (changed) {
     shown = name;
     scrollTo(0, 0);
@@ -271,6 +271,14 @@ const act = {
       ? await ask('Close the party?', 'You’re the gamemaster, so this ends the game for everyone.', 'Close it')
       : await ask('Leave the party?', 'You can come back with the same code and name.', 'Leave');
     if (ok) act.leave();
+  },
+
+  async terminate() {
+    const detail = game ? 'This ends the game for everyone and shuts down the server.' : 'This shuts down the server.';
+    if (!await ask('Are you sure?', detail, 'Terminate')) return;
+    if (game) { act.leave(); await new Promise((r) => setTimeout(r, 500)); } // let the phones hear that it's over
+    const off = await fetch('lan/stop', { method: 'POST', headers: { 'x-quick-scribbles': 'stop' } }).then((r) => r.ok, () => true);
+    if (off) act.go('stopped'); else flash('That didn’t work. Try again.');
   },
 
   leave() {

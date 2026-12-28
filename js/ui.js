@@ -276,7 +276,11 @@ function final(v, act) {
 }
 
 const PARTY = { lobby, ready, draw, stop, guess, score, final };
-const OUTSIDE = { home, start, join: joinScreen, reopening };
+const stopped = () => [
+  h('h1', { class: 'title', tabindex: -1 }, 'The game is off'),
+  h('p', { class: 'lead' }, 'You can close this tab. To play again, open Quick Scribbles on this laptop.'),
+];
+const OUTSIDE = { home, start, join: joinScreen, reopening, stopped };
 
 export function screenOf(ui) { return ui.view ? ui.view.phase : ui.screen; }
 
@@ -288,14 +292,16 @@ export function renderScreen(ui, act) {
 
 export function renderBar(v, act) {
   const info = h('button', { type: 'button', class: 'info', 'data-k': 'info', 'aria-label': 'How to play', onclick: act.rules }, h('span', { 'aria-hidden': 'true' }, 'i'));
-  if (!v) return [info];
+  // Only the laptop that runs the server can switch it off.
+  const off = CONFIG.lan?.host && h('button', { type: 'button', class: 'off', 'data-k': 'off', onclick: act.terminate }, 'Terminate');
+  if (!v) return [off, info].filter(Boolean);
   const me = v.players.find((p) => p.id === v.me);
   return [
     h('span', { class: 'chip' }, v.solo ? 'DEV' : v.code),
     h('span', { class: 'mypts' }, h('b', {}, me?.name ?? v.hostName), me && ' ', me && h('span', {}, s(me.total, 'point'))),
     h('button', { type: 'button', class: 'exit', 'data-k': 'exit', onclick: act.leaveAsk }, 'Leave'),
-    info,
-  ];
+    off, info,
+  ].filter(Boolean);
 }
 
 /** Keeps focus on the same control when a screen is redrawn. */

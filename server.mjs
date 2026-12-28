@@ -2,7 +2,8 @@
 // Runs Quick Scribbles from a laptop. Every device on the same Wi-Fi opens a page
 // here, so nothing goes over the internet and phones never have to reach each other.
 //   node server.mjs            starts it and opens the gamemaster's page
-//   PORT=9000 node server.mjs  uses another port      --no-open  doesn't open a browser
+//   --background               keeps running after this command ends (used by the Mac app)
+//   --no-open                  doesn't open a browser      PORT=9000  uses another port
 import http from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { readFile } from 'node:fs/promises';
@@ -24,7 +25,7 @@ export function addresses(nets = networkInterfaces()) {
     .map((n) => n.address);
 }
 
-export function createServer() {
+export function createServer(onStop) {
   const peers = new Map(); // id -> { token, stream, contacts }
   const tell = (id, msg) => peers.get(id)?.stream.write(`data: ${JSON.stringify(msg)}\n\n`);
 
@@ -68,14 +69,23 @@ export function createServer() {
     const id = url.searchParams.get('id'), token = url.searchParams.get('token');
     if (url.pathname === '/lan/events' && req.method === 'GET') { listen(req, res, id, token); return; }
     if (url.pathname === '/lan/send' && req.method === 'POST') { await send(req, res, id, token).catch(() => res.destroy()); return; }
+    const from = (req.socket.remoteAddress ?? '').replace('::ffff:', ''), mine = addresses();
+    const isLaptop = ['127.0.0.1', '::1', ...mine].includes(from);
+    if (url.pathname === '/lan/ping') { res.writeHead(200, { 'cache-control': 'no-store' }).end('quick-scribbles'); return; }
+    if (url.pathname === '/lan/stop' && req.method === 'POST') {
+      // Only the laptop's own page may do this. Other websites can't send that header.
+      if (!isLaptop || !onStop || req.headers['x-quick-scribbles'] !== 'stop') { res.writeHead(403).end(); return; }
+      res.on('finish', () => setTimeout(onStop, 100));
+      res.writeHead(204, { connection: 'close' }).end();
+      return;
+    }
     const path = posix.normalize(url.pathname).slice(1) || 'index.html';
     try {
       if (!PUBLIC.test(path)) throw 0;
       let body = await readFile(join(ROOT, path));
       if (path === 'index.html') {
         // Whoever opens the page on this laptop is the gamemaster.
-        const from = (req.socket.remoteAddress ?? '').replace('::ffff:', ''), mine = addresses();
-        const lan = { host: ['127.0.0.1', '::1', ...mine].includes(from), urls: mine.map((a) => `http://${a}:${server.address().port}/`) };
+        const lan = { host: isLaptop, urls: mine.map((a) => `http://${a}:${server.address().port}/`) };
         body = body.toString().replace('<head>', `<head>\n  <script>globalThis.QS_LAN = ${JSON.stringify(lan)};</script>`);
       }
       res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
@@ -87,8 +97,8 @@ export function createServer() {
 }
 
 /** Starts on the port given, or the next free one. */
-export function start(port) {
-  const server = createServer();
+export function start(port, onStop) {
+  const server = createServer(onStop);
   return new Promise((ok, no) => {
     let left = 20;
     server.on('error', (e) => { if (e.code === 'EADDRINUSE' && left-- > 0) server.listen(++port); else no(e); });
@@ -97,16 +107,39 @@ export function start(port) {
   });
 }
 
-if (/(^|[\\/])(server\.mjs|server|quick-scribbles)$/.test(process.argv[1] ?? '')) { // run directly, not by a test
-  const server = await start(Number(process.env.PORT) || 8080);
+
+function openPage(url) {
+  if (process.argv.includes('--no-open')) return;
+  const [cmd, ...args] = process.platform === 'darwin' ? ['open', url] : process.platform === 'win32' ? ['cmd', '/c', 'start', '', url] : ['xdg-open', url];
+  spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+}
+
+async function main() {
+  const wanted = Number(process.env.PORT) || 8080;
+  const running = await fetch(`http://127.0.0.1:${wanted}/lan/ping`, { signal: AbortSignal.timeout(1500) }).then((r) => r.text()).catch(() => '');
+  if (running === 'quick-scribbles') {
+    console.log('Quick Scribbles is already running.');
+    openPage(`http://localhost:${wanted}/`);
+    return;
+  }
+  if (process.argv.includes('--background')) {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--no-open'], { detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+    child.on('exit', () => { console.error('Quick Scribbles could not start.'); process.exitCode = 1; });
+    child.on('message', ({ port }) => {
+      openPage(`http://localhost:${port}/`);
+      child.removeAllListeners('exit'); child.disconnect(); child.unref();
+    });
+    return;
+  }
+  const server = await start(wanted, () => { console.log('Quick Scribbles has stopped.'); process.exit(0); });
   const { port } = server.address(), here = `http://localhost:${port}/`, [first, ...others] = addresses();
   console.log(`\n  Quick Scribbles is running.\n\n  This laptop (gamemaster):  ${here}`);
   if (first) console.log(`  Phones on the same Wi-Fi:  http://${first}:${port}/`);
   else console.log('  This laptop is not on a network yet. Join your Wi-Fi, then refresh the page.');
   if (others.length) console.log(`  If that one doesn't open:   ${others.map((a) => `http://${a}:${port}/`).join('  ')}`);
-  console.log('\n  Keep this window open while you play. Press Ctrl+C to stop.\n');
-  if (!process.argv.includes('--no-open')) {
-    const [cmd, ...args] = process.platform === 'darwin' ? ['open', here] : process.platform === 'win32' ? ['cmd', '/c', 'start', '', here] : ['xdg-open', here];
-    spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
-  }
+  console.log('\n  Keep this window open while you play. To stop, use Terminate on the page or press Ctrl+C here.\n');
+  if (process.send) process.send({ port }); else openPage(here);
 }
+
+// Run directly, not by a test.
+if (/(^|[\\/])(server\.mjs|server|quick-scribbles)$/.test(process.argv[1] ?? '')) await main();

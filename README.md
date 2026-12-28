@@ -17,19 +17,26 @@ The **i** button at the top of every screen shows these rules during the game.
 
 A laptop runs the game and acts as the **gamemaster**. It doesn't get a card: it shows the code, the big timer and everyone's points, and it plays the sound. Phones only open a page on the laptop, so they never have to connect to each other, and the game doesn't use the internet.
 
-1. Once only: install **Node.js** (the LTS version) from [nodejs.org](https://nodejs.org).
-2. Open **Terminal** on a Mac, or **Command Prompt** on Windows, and run:
+**Set up, once only**
+
+1. Install **Node.js** (the LTS version) from [nodejs.org](https://nodejs.org).
+2. On a Mac, open **Terminal** and run this. It makes a **Quick Scribbles** app in the Applications folder inside your home folder. Run it again any time to get the latest version.
 
    ```
-   npx -y https://codeload.github.com/ccaudill-kc/quick-scribbles-game/tar.gz/refs/heads/main
+   curl -fsSL https://ccaudill-kc.github.io/quick-scribbles-game/install-mac.sh | bash
    ```
 
-   Or download this repository, open a terminal in its folder and run `node server.mjs`, which also works with no internet.
-3. If the laptop asks whether to allow incoming connections, choose **Allow** (on Windows, **Private networks**). Phones can't get in otherwise.
-4. The game opens in the browser. Tap **Start a party**, then **Open the party**.
-5. Players join the same Wi-Fi and scan the code on the laptop's screen, or type the address and access code it shows.
+**Every game night**
 
-Keep the laptop plugged in with the lid open, and leave the Terminal window open. Press Ctrl+C there to stop.
+1. Open the **Quick Scribbles** app. The game opens in the browser.
+2. If the laptop asks whether to allow incoming connections, choose **Allow**. Phones can't get in otherwise.
+3. Tap **Start a party**, then **Open the party**.
+4. Players join the same Wi-Fi and scan the code on the laptop's screen, or type the address and access code it shows.
+5. When you're done, click **Terminate** at the top of the laptop's screen. Closing the tab doesn't stop the server; opening the app again brings the page back.
+
+Keep the laptop plugged in with the lid open.
+
+**On Windows or Linux**, or without the app, download this repository, open a terminal in its folder and run `node server.mjs`. On Windows, allow **Private networks** if the firewall asks.
 
 If a phone can't open the page: check it's on the same Wi-Fi (not a guest network or mobile data), turn off any VPN on both devices, and check the laptop's firewall. Some routers stop devices from reaching each other at all; if so, connect everyone to one phone's hotspot.
 

@@ -63,7 +63,8 @@ Do these in order. Each one blocks the next. Steps are in the [README](../README
 
 Added because two devices on the same Wi-Fi found the party but couldn't link to each other.
 
-- [x] One command starts it; the laptop is the gamemaster and doesn't play
+- [x] The laptop is the gamemaster and doesn't play
+- [x] A Mac app starts it, and a Terminate button on the laptop's screen stops it completely
 - [x] Players join by QR code, or by address and access code
 - [x] Tested with a full game, including a Wi-Fi drop and a laptop refresh
 

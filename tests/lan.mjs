@@ -2,6 +2,8 @@
 //   npm install && npm run test:lan        (SHOTS=folder saves screenshots)
 import assert from 'node:assert/strict';
 import net from 'node:net';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { start, addresses } from '../server.mjs';
@@ -17,7 +19,8 @@ assert.deepEqual(addresses({ lo: nic('127.0.0.1', 'IPv4', true), utun3: nic('10.
 assert.equal(addresses({ 'vEthernet (WSL)': nic('172.20.0.1'), 'Wi-Fi': nic('10.0.0.7') })[0], '10.0.0.7');
 step('phones are pointed at the Wi-Fi address, not a VPN or virtual one');
 
-const server = await start(8300);
+let offs = 0;
+const server = await start(8300, () => { offs++; });
 const port = server.address().port, laptop = `http://localhost:${port}/`;
 // Phones arrive through this, so the server sees them come from a different device.
 const wifi = new Set();
@@ -119,6 +122,26 @@ try {
   assert.equal((await fetch(`${laptop}js/..%2fpackage.json`)).status, 404);
   assert.deepEqual(outside, []); assert.deepEqual(problems, []);
   step('phones stay silent, nothing leaves the Wi-Fi, and only game files are served');
+
+  assert.equal(await mia.getByRole('button', { name: 'Terminate' }).count(), 0);
+  const stop = { method: 'POST', headers: { 'x-quick-scribbles': 'stop' } };
+  assert.equal(await mia.evaluate((o) => fetch('lan/stop', o).then((r) => r.status), stop), 403); // a phone can't
+  assert.equal((await fetch(`${laptop}lan/stop`, { method: 'POST' })).status, 403); // nor another website
+  await press(gm, 'Terminate'); await gm.getByText('Are you sure?').waitFor(); await shot(gm, 'lan-7-sure');
+  await press(gm, 'Cancel'); await gm.waitForTimeout(300); assert.equal(offs, 0); await on('lobby', gm, mia);
+  await press(gm, 'Terminate'); await gm.locator('#ask').getByRole('button', { name: 'Terminate' }).click();
+  await on('stopped', gm); for (const p of [mia, leo]) await p.getByText('The gamemaster closed the party.').waitFor(); await shot(gm, 'lan-8-off');
+  await gm.waitForTimeout(300); assert.equal(offs, 1);
+  step('Terminate asks first, tells the phones, and only works from the laptop');
+
+  // The real program, started the way the Mac app starts it.
+  const run = () => new Promise((ok) => execFile(process.execPath, [fileURLToPath(new URL('../server.mjs', import.meta.url)), '--background', '--no-open'], { env: { ...process.env, PORT: 8310 } }, (err, out) => ok([err?.code ?? 0, out])));
+  const up = () => fetch('http://127.0.0.1:8310/lan/ping').then((r) => r.ok, () => false);
+  assert.equal((await run())[0], 0); assert.ok(await up());
+  assert.match((await run())[1], /already running/);
+  assert.equal((await fetch('http://127.0.0.1:8310/lan/stop', stop)).status, 204);
+  await new Promise((r) => setTimeout(r, 500)); assert.equal(await up(), false);
+  step('the app keeps the server going by itself, never starts two, and Terminate ends it completely');
   console.log('\nAll good.');
 } catch (e) {
   console.error('FAILED', e.message.slice(0, 900), problems);
