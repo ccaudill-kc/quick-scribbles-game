@@ -159,7 +159,7 @@ const HOST_MOVES = {
 /* ---------- guests ---------- */
 const WHY = {
   nocode: () => `No party is using the code ${ui.form.code}. Check it with your gamemaster.`,
-  blocked: () => 'Found the party but couldn’t connect. Put both phones on the same Wi-Fi and try again.',
+  blocked: (detail) => `Found the party but couldn’t connect. Try again, or try another network. (${detail})`,
   offline: () => 'Can’t reach the party service. Check your internet and try again.',
   closed: () => 'The connection dropped. Try again.',
   name: () => `Someone called ${ui.form.name} is already playing. Pick another name.`,
@@ -184,11 +184,11 @@ function connect(resumed) {
       if (st === 'connected') banner('');
       if (st === 'lost') banner('Lost touch with the gamemaster’s phone. Reconnecting…');
     },
-    failed(why) {
+    failed(why, detail) {
       if (link !== mine) return;
       // After a refresh the gamemaster may be reloading too, so keep knocking a while.
       if (resumed > 0 && why !== 'blocked') { setTimeout(() => link === mine && connect(resumed - 1), 1500); return; }
-      leaveWith(WHY[why]());
+      leaveWith(WHY[why](detail));
     },
     message(msg) {
       if (link !== mine) return;

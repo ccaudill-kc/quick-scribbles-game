@@ -68,7 +68,7 @@ Do these in order. Each one blocks the next. Steps are in the [README](../README
 - [ ] The gamemaster's device ticks through the last 10 seconds and lands the hit at zero, even an iPhone switched to silent, and is loud enough for the room
 - [ ] Lock a player's phone for 20 seconds, unlock it, check that it rejoins
 - [ ] Refresh the gamemaster's page during a round
-- [ ] Optional: try one phone on mobile data. If it can't connect, use Wi-Fi or add a relay in `js/config.js`
+- [ ] Optional: try one phone on mobile data. If it can't connect, note the code in the error message
 
 ## Phase 7: After game night
 
@@ -84,5 +84,5 @@ Pick from these once you've played:
 | Risk | Effect | What covers it |
 | --- | --- | --- |
 | The free PeerJS service is down | No new players can join; a game in progress carries on | Retries by itself. If it happens often, `js/config.js` can point to another server |
-| Phones on different networks | Some can't connect | Same Wi-Fi, or add a relay |
+| A network blocks phones from linking directly | They can't join, even on the same Wi-Fi | A backup relay (`relay` in `js/config.js`) |
 | The gamemaster's phone locks or runs out of battery | The game pauses for everyone | Screen stays awake, party resumes on reopening. Plug that phone in |

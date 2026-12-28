@@ -9,13 +9,11 @@ export const CONFIG = {
   soloCode: 'JESUS',    // typed as an access code, opens a one-player test game
   resumeHours: 4,       // how long a phone remembers its party after a refresh
 
-  // Connection settings. Empty means PeerJS's free public service, which needs
-  // no account. If phones on different networks can't connect, add a relay:
-  //   peer: { config: { iceServers: [
-  //     { urls: 'stun:stun.l.google.com:19302' },
-  //     { urls: 'turn:YOUR_RELAY:3478', username: '...', credential: '...' },
-  //   ] } },
-  peer: {},
+  // Devices link up directly when they can, which is fastest. When a network blocks
+  // that, they go through this relay instead. Its login is meant to be public.
+  //   relay: { urls: ['turn:HOST:80', 'turns:HOST:443?transport=tcp'], username: '...', credential: '...' },
+  relay: null,
+  peer: {},             // where the introduction service is; empty means PeerJS's free one
 
   ...globalThis.QS_CONFIG, // used by the automated tests
 };

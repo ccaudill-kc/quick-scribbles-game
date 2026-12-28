@@ -7,7 +7,24 @@ const { Peer } = globalThis;
 const PREFIX = 'quick-scribbles-party-';
 const BEAT_MS = 3000;    // how often the hub says "still here"
 const SILENT_MS = 11000; // no word for this long means the link is dead
-const CONNECT_MS = 13000;
+const CONNECT_MS = 20000;
+
+// PeerJS's built-in list still names relays that were shut down, so use our own.
+const PEER = {
+  ...CONFIG.peer,
+  config: {
+    iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...(CONFIG.relay ? [CONFIG.relay] : [])],
+    ...CONFIG.peer.config,
+  },
+};
+
+/** Which routes each side offered, for working out why a link failed. */
+function routes(conn) {
+  const pc = conn?.peerConnection;
+  if (!pc) return 'no link';
+  const kinds = (d) => [...new Set([...(d?.sdp ?? '').matchAll(/candidate:.* (\S+) \d+ typ (\w+)/g)].map(([, ip, t]) => (ip.endsWith('.local') ? 'hidden' : t)))].join('+') || 'none';
+  return `${kinds(pc.localDescription)}/${kinds(pc.remoteDescription)}/${pc.iceConnectionState}`;
+}
 
 // No vowels (so codes never spell anything) and no lookalikes.
 const LETTERS = 'BCDFGHJKLMNPRSTWXZ';
@@ -38,7 +55,7 @@ export function openHub(code, token, on) {
     clearTimeout(retry);
     if (closed) return;
     // The token proves this is the same phone, so a refresh gets its code back.
-    peer = new Peer(PREFIX + code, { ...CONFIG.peer, token });
+    peer = new Peer(PREFIX + code, { ...PEER, token });
     const mine = peer;
     peer.on('open', () => { opened = true; on.trouble(false); on.open(); });
     peer.on('connection', (conn) => {
@@ -94,7 +111,7 @@ export function openHub(code, token, on) {
 
 /**
  * A guest's side. Keeps trying to get back in until told to stop.
- * on: { message(msg), status('connecting'|'connected'|'lost'), failed(reason) }
+ * on: { message(msg), status('connecting'|'connected'|'lost'), failed(reason, detail) }
  * `failed` only fires while the first connection has not yet been made.
  */
 export function joinHub(code, hello, on) {
@@ -104,8 +121,9 @@ export function joinHub(code, hello, on) {
     if (closed || n !== attempt) return;
     attempt++; // ignore anything else from this attempt
     clearTimeout(timer);
+    const detail = reason === 'blocked' ? routes(conn) : '';
     peer?.destroy();
-    if (!everIn) { closed = true; clearInterval(beat); on.failed(reason); return; }
+    if (!everIn) { closed = true; clearInterval(beat); on.failed(reason, detail); return; }
     on.status('lost');
     timer = setTimeout(connect, Math.min(1000 + tries++ * 700, 4000));
   };
@@ -115,7 +133,7 @@ export function joinHub(code, hello, on) {
     const n = ++attempt;
     let introduced = false;
     seen = 0;
-    peer = new Peer({ ...CONFIG.peer });
+    peer = new Peer({ ...PEER });
     timer = setTimeout(() => fail(n, introduced ? 'blocked' : 'offline'), CONNECT_MS);
     peer.on('open', () => {
       if (closed || n !== attempt) return;
