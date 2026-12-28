@@ -7,6 +7,7 @@ export const CONFIG = {
   maxPlayers: 12,
   minPlayers: 2,
   soloCode: 'JESUS',    // typed as an access code, opens a one-player test game
+  soloName: 'DEV',      // so does this as the gamemaster's name
   resumeHours: 4,       // how long a phone remembers its party after a refresh
 
   // Devices link up directly when they can, which is fastest. When a network blocks

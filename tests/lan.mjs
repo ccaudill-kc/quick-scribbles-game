@@ -60,6 +60,14 @@ try {
   await gm.goto(laptop);
   assert.equal(await gm.getByRole('button', { name: 'Join a party' }).count(), 0);
   await press(gm, 'Start a party');
+  await gm.getByLabel('Your name').fill('DEV'); await press(gm, 'Open the party');
+  await gm.getByText('Developer mode').waitFor(); await shot(gm, 'lan-0-dev');
+  await press(gm, 'Go!'); await on('draw', gm);
+  assert.equal(await gm.locator('.items li').count(), 10);
+  await gm.locator('#bar').getByRole('button', { name: 'Leave' }).click();
+  await gm.locator('#ask').getByRole('button', { name: 'Leave' }).click(); await on('home', gm);
+  step('DEV as the gamemaster name opens developer mode, with a card to draw');
+  await press(gm, 'Start a party');
   assert.equal(await gm.getByLabel('Your name').inputValue(), 'Gamemaster');
   await press(gm, 'Open the party'); await on('lobby', gm);
   const code = await gm.locator('.code').textContent();

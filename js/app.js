@@ -201,6 +201,9 @@ function connect(resumed) {
 }
 
 /* ---------- things people can do ---------- */
+/** What the name box starts with. */
+const usualName = () => (CONFIG.lan?.host ? 'Gamemaster' : store.get('qs-name') ?? '');
+
 const act = {
   rules() { showRules(ui.view); },
 
@@ -208,6 +211,7 @@ const act = {
 
   host() {
     ui.form.name = G.cleanName(ui.form.name);
+    if (ui.form.name.toUpperCase() === CONFIG.soloName) { ui.form.name = usualName(); act.solo('Tester'); return; }
     if (!ui.form.name) { ui.error = 'Type your name to start.'; render(); return; }
     if (!CONFIG.lan) store.set('qs-name', ui.form.name);
     ui.busy = true; ui.error = ''; render();
@@ -219,8 +223,8 @@ const act = {
     runParty(false);
   },
 
-  solo() {
-    game = G.createGame({ code: CONFIG.soloCode, hostId: newId(), hostName: ui.form.name || 'Tester', solo: true });
+  solo(name = ui.form.name || 'Tester') {
+    game = G.createGame({ code: CONFIG.soloCode, hostId: newId(), hostName: name, solo: true });
     useSound(true);
     runParty(false);
   },
@@ -327,7 +331,7 @@ document.addEventListener('visibilitychange', stayAwake);
 
 /* ---------- start-up ---------- */
 function boot() {
-  ui.form.name = CONFIG.lan?.host ? 'Gamemaster' : store.get('qs-name') ?? '';
+  ui.form.name = usualName();
   if (CONFIG.lan?.host) import('./qr.js').then((m) => { useQr(m.qrSvg); render(); });
   const invited = cleanCode(location.hash);
   const saved = store.get('qs-session');

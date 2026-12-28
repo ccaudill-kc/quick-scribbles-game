@@ -247,7 +247,11 @@ async function developer() {
   assert.equal(await p.evaluate(() => localStorage.getItem('qs-used')), null, 'test games leave the family cards alone');
   await p.locator('#bar').getByRole('button', { name: 'Leave' }).click();
   await p.locator('#ask').getByRole('button', { name: 'Leave' }).click(); await on('home', p);
-  step('developer mode plays a whole game alone, survives a refresh, and leaves cleanly');
+  // The other way in: DEV as the gamemaster's name.
+  await press(p, 'Start a party'); await p.getByLabel('Your name').fill('dev'); await press(p, 'Open the party');
+  await p.getByRole('heading', { name: 'Developer mode', exact: true }).waitFor();
+  assert.equal(await p.evaluate(() => localStorage.getItem('qs-name')), null, 'DEV is not remembered as a name');
+  step('developer mode opens with JESUS or DEV, plays a whole game alone, survives a refresh, and leaves cleanly');
 }
 
 try {
